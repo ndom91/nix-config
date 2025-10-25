@@ -102,7 +102,7 @@
     turso-cli
     rdap # WHOIS replacement domain registration lookup service / CLI from the IETF
     wireshark # Packet Capture
-    rpi-imager # RaspberyPi Flasher
+    # rpi-imager # RaspberyPi Flasher
     claude-code # Anthropic LLM TUI Client
 
     # Nix Tools
