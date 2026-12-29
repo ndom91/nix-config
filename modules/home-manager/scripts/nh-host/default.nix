@@ -12,7 +12,7 @@ let
 in
 {
   home.packages = with pkgs; [ nh-host ];
-  programs.bash.shellAliases = {
+  home.shellAliases = {
     build-host = "nh-host build";
     switch-host = "nh-host switch";
   };

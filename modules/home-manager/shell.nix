@@ -1,4 +1,57 @@
-{ unstablePkgs, ... }:
+let
+  # Shared by bash and zsh
+  initExtra = shell: ''
+    if [ -f "$HOME/.dotfiles/colorscripts/blocks.sh" ]; then
+      "$HOME/.dotfiles/colorscripts/blocks.sh"
+    fi
+
+    # PNPM
+    if [ -d "$HOME/.pnpm-global" ]; then
+      export PATH="$HOME/.pnpm-global:$PATH"
+      export PNPM_HOME="$HOME/.pnpm-global"
+    fi
+   
+
+    # BUN
+    if [ -f "$HOME/.bun/bin/bun" ]; then
+      export BUN_INSTALL="$HOME/.bun"
+      export PATH="$BUN_INSTALL/bin:$PATH"
+    fi
+
+    # rust
+    if [ "$(command -v cargo)" ]; then
+      export PATH="$HOME/.cargo/bin:$PATH"
+    fi
+
+    # fnm
+    if [ "$(command -v fnm)" ]; then
+      eval "$(fnm env --shell ${shell} --use-on-cd --version-file-strategy recursive)"
+    fi
+
+    export PATH="$HOME/.radicle/bin:$PATH"
+
+    # AWS
+    export AWS_DEFAULT_REGION=eu-central-1
+    export AWS_REGION=eu-central-1
+
+    nix-clean () {
+      nix-env --delete-generations old
+      nix-store --gc
+      # nix-channel --update
+      # nix-env -u --always
+      # for link in /nix/var/nix/gcroots/auto/*
+      # do
+        # rm $(readlink "$link")
+      # done
+      nix-collect-garbage -d
+    }
+    
+    # Suppress direnv log output (which is super verbose and not that useful)
+    # export DIRENV_LOG_FORMAT=
+
+    getCommitByChangeId () { echo -e "\n" && git rev-list --all | while read commit; do git cat-file -p $commit | grep -B 6 "$1" && echo -e "commit-id $commit\n"; done }
+  '';
+in
 {
   home.file.".dotfiles/colorscripts/" = {
     source = ../../dotfiles/colorscripts;
@@ -125,57 +178,45 @@
 
   programs.bat.enable = true;
 
-  programs.bash.initExtra = ''
+  # Kept as a fallback, and for ~/.profile which sets up the graphical session
+  programs.bash = {
+    enable = true;
+    initExtra = initExtra "bash";
+  };
 
-    if [ -f "$HOME/.dotfiles/colorscripts/blocks.sh" ]; then
-      "$HOME/.dotfiles/colorscripts/blocks.sh"
-    fi
+  programs.zsh = {
+    enable = true;
+    # zsh would pick vi keys because of EDITOR=nvim, set to "viins" for those
+    defaultKeymap = "emacs";
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
+    history = {
+      size = 100000;
+      save = 100000;
+      extended = true;
+      expireDuplicatesFirst = true;
+      ignoreAllDups = true;
+      ignoreSpace = true;
+    };
+    initContent = ''
+      # Behave like bash: allow pasted comments and pass on globs without a match
+      setopt INTERACTIVE_COMMENTS NO_NOMATCH NO_BAD_PATTERN
 
-    # PNPM
-    if [ -d "$HOME/.pnpm-global" ]; then
-      export PATH="$HOME/.pnpm-global:$PATH"
-      export PNPM_HOME="$HOME/.pnpm-global"
-    fi
-   
+      # Case-insensitive completion with a menu
+      zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+      zstyle ':completion:*' menu select
 
-    # BUN
-    if [ -f "$HOME/.bun/bin/bun" ]; then
-      export BUN_INSTALL="$HOME/.bun"
-      export PATH="$BUN_INSTALL/bin:$PATH"
-    fi
+      # Home / End, terminals disagree on the codes
+      bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line '^[[1~' beginning-of-line
+      bindkey '^[[F' end-of-line '^[OF' end-of-line '^[[4~' end-of-line
+      bindkey '^[[3~' delete-char
 
-    # rust
-    if [ "$(command -v cargo)" ]; then
-      export PATH="$HOME/.cargo/bin:$PATH"
-    fi
+      # Ctrl + Left / Right, stop at slashes like bash
+      bindkey '^[[1;5D' backward-word
+      bindkey '^[[1;5C' forward-word
+      autoload -Uz select-word-style && select-word-style bash
 
-    # fnm
-    if [ "$(command -v fnm)" ]; then
-      eval "$(fnm env --shell bash --use-on-cd --version-file-strategy recursive)"
-    fi
-
-    export PATH="$HOME/.radicle/bin:$PATH"
-
-    # AWS
-    export AWS_DEFAULT_REGION=eu-central-1
-    export AWS_REGION=eu-central-1
-
-    nix-clean () {
-      nix-env --delete-generations old
-      nix-store --gc
-      # nix-channel --update
-      # nix-env -u --always
-      # for link in /nix/var/nix/gcroots/auto/*
-      # do
-        # rm $(readlink "$link")
-      # done
-      nix-collect-garbage -d
-    }
-    
-    # Suppress direnv log output (which is super verbose and not that useful)
-    # export DIRENV_LOG_FORMAT=
-
-    getCommitByChangeId () { echo -e "\n" && git rev-list --all | while read commit; do git cat-file -p $commit | grep -B 6 "$1" && echo -e "commit-id $commit\n"; done }
-  '';
+      ${initExtra "zsh"}
+    '';
+  };
 }
-

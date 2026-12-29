@@ -8,7 +8,7 @@
     ../../modules/home-manager/languages/golang.nix
     # Common
     ../../modules/home-manager/alacritty.nix
-    ../../modules/home-manager/bash.nix
+    ../../modules/home-manager/shell.nix
     ../../modules/home-manager/dconf.nix
     ../../modules/home-manager/flameshot.nix
     ../../modules/home-manager/ghostty.nix
@@ -45,8 +45,6 @@
     syncthing.enable = true;
   };
 
-  programs.bash.enable = true;
-
   programs.atuin = {
     enable = true;
     settings = {
@@ -80,13 +78,11 @@
 
   programs.direnv = {
     enable = true;
-    enableBashIntegration = true;
     nix-direnv.enable = true;
   };
 
   programs.zoxide = {
     enable = true;
-    enableBashIntegration = true;
     options = [
       "--cmd cd"
     ];

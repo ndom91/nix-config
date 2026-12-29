@@ -7,6 +7,7 @@
     themeFile = lib.mkForce "rose-pine";
     shellIntegration = {
       enableBashIntegration = true;
+      enableZshIntegration = true;
       mode = "no-cursor";
     };
     settings = {

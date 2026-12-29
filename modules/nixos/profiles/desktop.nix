@@ -82,6 +82,7 @@ in
   users.users.ndo = {
     isNormalUser = true;
     description = "ndo";
+    shell = pkgs.zsh;
     extraGroups = [ "networkmanager" "wheel" "libvirt" "kvm" "video" ];
   };
 
@@ -94,6 +95,13 @@ in
     rose-pine-cursor # Hyprcursor rose-pine theme
     inputs.nixos-needtoreboot.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
+
+  programs.zsh = {
+    enable = true;
+    # Done by Home Manager
+    enableGlobalCompInit = false;
+    promptInit = "";
+  };
 
   programs.hyprland = {
     enable = true;

@@ -2,7 +2,6 @@
 {
   programs.starship = {
     enable = true;
-    enableBashIntegration = true;
     settings = {
       format = lib.concatStrings [
         "$username"
