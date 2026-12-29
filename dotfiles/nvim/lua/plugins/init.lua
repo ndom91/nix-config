@@ -143,4 +143,11 @@ return {
   --     rootDir = "/home/ndo/Documents/notebook",
   --   },
   -- },
+  {
+    "christoomey/vim-tmux-navigator",
+    lazy = false,
+    init = function()
+      vim.g.tmux_navigator_no_mappings = 1
+    end,
+  }
 }

@@ -52,7 +52,15 @@ return {
         },
       })
 
-      vim.diagnostic.config({ jump = { float = true } })
+      vim.diagnostic.config({
+        jump = {
+          on_jump = function(diagnostic, bufnr)
+            if diagnostic then
+              vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor" })
+            end
+          end,
+        },
+      })
 
       -- On Attach
       vim.api.nvim_create_autocmd("LspAttach", {
@@ -87,7 +95,7 @@ return {
           if client ~= nil then
             -- Highlight symbol references on hover
             if client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
-              local highlight_augroup = vim.api.nvim_create_augroup("LspDocumentHighlight", { clear = false })
+              local highlight_augroup = vim.api.nvim_create_augroup("LspDocumentHighlight" .. event.buf, { clear = true })
               vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
                 group = highlight_augroup,
                 buffer = event.buf,
@@ -99,9 +107,16 @@ return {
                 callback = vim.lsp.buf.clear_references,
               })
               vim.api.nvim_create_autocmd("LspDetach", {
-                group = vim.api.nvim_create_augroup("lsp-detach", { clear = true }),
+                group = highlight_augroup,
+                buffer = event.buf,
                 callback = function(event2)
-                  vim.lsp.buf.clear_references()
+                  for _, other in ipairs(vim.lsp.get_clients({ bufnr = event2.buf })) do
+                    if other.id ~= event2.data.client_id
+                      and other:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
+                      return
+                    end
+                  end
+                  vim.api.nvim_buf_call(event2.buf, vim.lsp.buf.clear_references)
                   vim.api.nvim_clear_autocmds({ group = highlight_augroup, buffer = event2.buf })
                 end,
               })
@@ -111,6 +126,8 @@ return {
           end
         end,
       })
+
+      vim.lsp.config("tsc", { cmd = require("plugins.lsp.tsc") })
 
       -- Enable all LSP servers (configs auto-loaded from lsp/ directory)
       vim.lsp.enable({
@@ -125,7 +142,7 @@ return {
         "tailwindcss",
         "terraformls",
         "taplo",
-        "tsgo",
+        "tsc",
         "yamlls",
       })
     end,

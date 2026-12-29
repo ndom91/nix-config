@@ -1,5 +1,5 @@
 return {
-  cmd = { "tsgo", "lsp", "--stdio" },
+  cmd = require("plugins.lsp.tsc"),
   cmd_env = {
     GOMEMLIMIT = "4GiB",
   },

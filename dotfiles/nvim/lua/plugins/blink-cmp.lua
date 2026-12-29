@@ -3,14 +3,14 @@ return {
   lazy = false, -- lazy loading handled internally
 
   dependencies = {
-    -- "giuxtaposition/blink-cmp-copilot", -- Blink Copilot Source (disabled)
+    -- "giuxtaposition/blink-cmp-copilot",
     -- "L3MON4D3/LuaSnip", -- Snippets Engine
     -- "rafamadriz/friendly-snippets", -- Snippets
     -- "onsails/lspkind-nvim", -- Icons
   },
 
   -- use a release tag to download pre-built binaries
-  version = "v0.*",
+  version = "v1.10.2",
   -- OR build from source, requires nightly: https://rust-lang.github.io/rustup/concepts/channels.html#working-with-nightly-rust
   -- build = 'cargo build --release',
   -- If you use nix, you can build from source using latest nightly rust with:
@@ -61,9 +61,15 @@ return {
         --   name = "copilot",
         --   module = "blink-cmp-copilot",
         -- },
+        minuet = {
+          name = 'minuet',
+          module = 'minuet.blink',
+          async = true,
+          score_offset = 50,   -- bumps minuet up the suggestion list
+        },
         lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", fallbacks = { "lsp" } },
       },
-      default = { "lsp", "path", "snippets", "buffer", "lazydev", "omni" },
+      default = { "lsp", "path", "minuet", "snippets", "buffer", "lazydev", "omni" },
     },
 
     completion = {
@@ -96,6 +102,7 @@ return {
           },
         },
       },
+      -- trigger = { prefetch_on_insert = false }, -- avoid wasted minuet requests
       documentation = {
         auto_show = true,
       },
@@ -103,6 +110,8 @@ return {
         enabled = true,
       },
     },
+
+    fuzzy = { implementation = "lua" },
 
     -- experimental signature help support
     signature = { enabled = true },
