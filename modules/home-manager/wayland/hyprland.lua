@@ -3,7 +3,6 @@
 -- https://wiki.hypr.land/configuring/
 
 local mod = "SUPER"
-local home = os.getenv("HOME")
 local exec = hl.dsp.exec_cmd
 
 local function run_once(program)
