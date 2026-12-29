@@ -23,45 +23,28 @@
   colorScheme = inputs.nix-colors.colorSchemes.rose-pine;
 
   # ndo2 overrides
-  wayland.windowManager.hyprland = {
-    settings = {
-      # monitor = lib.mkForce "eDP-1,preferred,auto, 1.600000";
-      monitor = lib.mkForce [
-        "eDP-1,preferred,auto-left,1.600000"
-        "DP-2,preferred,auto,1"
-      ];
-      env = lib.mkForce [
-        "GDK_SCALE,1.6"
-      ];
-      # debug = {
-      #   disable_scale_checks = true;
-      # };
-      # exec-once = [
-      #   "${pkgs.xorg.xprop}/bin/xprop -root -f _XWAYLAND_GLOBAL_OUTPUT_SCALE 24c -set _XWAYLAND_GLOBAL_OUTPUT_SCALE 1.6"
-      # ];
-      bindl = [
-        # trigger when the switch is turning on
-        ",switch:on:Lid Switch,exec,hyprctl keyword monitor 'eDP-1,disable'"
-        ",switch:off:Lid Switch,exec,hyprctl keyword monitor 'eDP-1,preferred,auto,1.600000'"
-      ];
-      input = {
-        touchpad = {
-          clickfinger_behavior = true;
-        };
-      };
-      # "device:MSFT0001:00 04F3:31EB Touchpad" = {
-      #   accel_profile = "adaptive";
-      #   natural_scroll = true;
-      #   sensitivity = 0.1;
-      # };
+  wayland.windowManager.hyprland.extraConfig = ''
+    hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto-left", scale = 1.6 })
+    hl.monitor({ output = "DP-2", mode = "preferred", position = "auto", scale = 1 })
+    hl.env("GDK_SCALE", "1.6")
 
+    hl.config({
+      input = { touchpad = { clickfinger_behavior = true } },
       gestures = {
-        workspace_swipe_fingers = 3;
-        workspace_swipe_distance = 200;
-        workspace_swipe_create_new = false;
-      };
-    };
-  };
+        workspace_swipe_distance = 200,
+        workspace_swipe_create_new = false,
+      },
+    })
+    hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+    -- Turn the internal display off while the lid is closed
+    hl.bind("switch:on:Lid Switch", function()
+      hl.monitor({ output = "eDP-1", disabled = true })
+    end, { locked = true })
+    hl.bind("switch:off:Lid Switch", function()
+      hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.6 })
+    end, { locked = true })
+  '';
 
   services = {
     network-manager-applet.enable = true;

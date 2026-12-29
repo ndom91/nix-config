@@ -12,7 +12,7 @@
     homeDirectory = "/home/ndo";
     stateVersion = stateVersion;
     packages = [
-      inputs.home-manager.packages.${pkgs.system}.home-manager # home-manager binary
+      inputs.home-manager.packages.${pkgs.stdenv.hostPlatform.system}.home-manager # home-manager binary
       fira-sans-nerd-font
     ];
   };
@@ -24,28 +24,14 @@
   colorScheme = inputs.nix-colors.colorSchemes.rose-pine;
 
   # ndo4 overrides
-  wayland.windowManager.hyprland = {
-    settings = {
-      monitor = lib.mkForce [
-        "DP-1,3440x1440,1080x480,1"
-        "DP-2,1920x1080,0x0,1,transform,3"
-      ];
-      render = {
-        # direct_scanout = true;
+  wayland.windowManager.hyprland.extraConfig = ''
+    hl.monitor({ output = "DP-1", mode = "3440x1440", position = "1080x480", scale = 1 })
+    hl.monitor({ output = "DP-2", mode = "1920x1080", position = "0x0", scale = 1, transform = 3 })
 
-        # Fixes some apps stuttering (xournalpp, hyprlock). Possibly an amdgpu bug
-        # allow_early_buffer_release = true;
-
-        # explicit_sync = 0;
-        # explicit_sync_kms = 0;
-      };
-      workspace = [
-        "1,monitor:DP-2,default:true"
-        "2,monitor:DP-1,default:true"
-        "3,monitor:DP-1"
-      ];
-    };
-  };
+    hl.workspace_rule({ workspace = "1", monitor = "DP-2", default = true })
+    hl.workspace_rule({ workspace = "2", monitor = "DP-1", default = true })
+    hl.workspace_rule({ workspace = "3", monitor = "DP-1" })
+  '';
 
   # services = {
   #   gnome-keyring = {

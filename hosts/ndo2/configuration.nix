@@ -288,13 +288,13 @@ in
     cpupower-gui
     powerstat
     rose-pine-cursor
-    inputs.nixos-needtoreboot.packages.${pkgs.system}.default
+    inputs.nixos-needtoreboot.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   programs = {
     hyprland = {
       enable = true;
-      package = inputs.hyprland.packages.${pkgs.system}.hyprland;
+      package = pkgs.hyprland;
     };
 
     light.enable = true;
@@ -304,13 +304,15 @@ in
   services = {
     resolved = {
       enable = true;
-      domains = [
-        "puff.lan"
-      ];
-      fallbackDns = [
-        "1.1.1.1"
-        "1.0.0.1"
-      ];
+      settings.Resolve = {
+        Domains = [
+          "puff.lan"
+        ];
+        FallbackDNS = [
+          "1.1.1.1"
+          "1.0.0.1"
+        ];
+      };
     };
 
     gnome.gnome-keyring.enable = true;
@@ -331,8 +333,8 @@ in
       enable = true;
       nssmdns4 = true;
       openFirewall = true;
-      domainName = "puff.lan";
-      browseDomains = [
+      settings.server.domain-name = "puff.lan";
+      settings.server.browse-domains = [
         "local"
         "puff.lan"
       ];

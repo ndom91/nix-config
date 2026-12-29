@@ -1,6 +1,7 @@
 { pkgs, unstablePkgs, lib, osConfig, rose-pine-cursor, config, ... }:
 {
   home.pointerCursor = {
+    enable = true;
     gtk.enable = true;
     x11.enable = true;
     package = rose-pine-cursor;
@@ -14,6 +15,7 @@
 
   catppuccin = {
     enable = true;
+    autoEnable = true;
     flavor = "mocha";
     accent = "maroon";
 
@@ -80,6 +82,7 @@
       };
     };
 
+    gtk4.theme = config.gtk.theme;
     gtk4.extraConfig = {
       gtk-application-prefer-dark-theme = true;
       "AdwStyleManager:color-scheme" = "prefer-dark";

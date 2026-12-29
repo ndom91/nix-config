@@ -19,6 +19,8 @@ let
   mapMimeListToXDGAttrs = prog: map (type: { "${type}" = "${prog}.desktop"; });
 in
 {
+  home.sessionVariables.XDG_CONFIG_HOME = "${config.home.homeDirectory}/.config";
+
   home.packages = [
     pkgs.xdg-utils
   ];
@@ -33,11 +35,11 @@ in
     userDirs = {
       enable = true;
       createDirectories = true;
+      setSessionVariables = true;
       extraConfig = {
-        XDG_CONFIG_HOME = "${config.home.homeDirectory}/.config";
-        XDG_DOTFILES_DIR = "${config.home.homeDirectory}/dotfiles";
-        XDG_MISC_DIR = "${config.home.homeDirectory}/dotfiles";
-        XDG_SCREENSHOTS_DIR = "${config.xdg.userDirs.pictures}/Screenshots";
+        DOTFILES = "${config.home.homeDirectory}/dotfiles";
+        MISC = "${config.home.homeDirectory}/dotfiles";
+        SCREENSHOTS = "${config.xdg.userDirs.pictures}/Screenshots";
       };
     };
     configFile."mimeapps.list".force = true;

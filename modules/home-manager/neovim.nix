@@ -1,4 +1,4 @@
-{ inputs, pkgs, unstablePkgs, ... }:
+{ inputs, config, lib, pkgs, unstablePkgs, ... }:
 {
   # TODO: Upgrade to config via nix: https://github.com/nix-community/nixvim
   # kickstart-nix.nvim: https://github.com/mrcjkb/kickstart-nix.nvim
@@ -7,14 +7,20 @@
   # https://github.com/mrjones2014/dotfiles/blob/master/home-manager/modules/nvim.nix
 
   xdg.configFile."nvim/" = {
-    source = ../../dotfiles/nvim;
+    source = lib.cleanSourceWith {
+      src = ../../dotfiles/nvim;
+      filter = path: _: baseNameOf path != "lazy-lock.json";
+    };
     recursive = true;
   };
+  # lazy.nvim writes to its lockfile, so link it to the writable copy in this repo
+  xdg.configFile."nvim/lazy-lock.json".source =
+    config.lib.file.mkOutOfStoreSymlink "/etc/nixos/dotfiles/nvim/lazy-lock.json";
 
   # https://github.com/BirdeeHub/nixCats-nvim
   programs.neovim = {
     enable = true;
-    package = inputs.neovim-nightly-overlay.packages.${pkgs.system}.neovim;
+    package = pkgs.neovim-unwrapped;
 
     viAlias = true;
     vimAlias = true;
@@ -26,7 +32,7 @@
     # plugins = [ ];
     # extraConfig = ''
     # '';
-    extraLuaConfig = ''
+    initLua = ''
       vim.opt.runtimpath = vim.opt.runtimepath + "${unstablePkgs.vimPlugins.nvim-treesitter.withAllGrammars}"
     '';
     extraPython3Packages = ps: [
@@ -34,9 +40,10 @@
       ps.pynvim
     ];
     extraPackages = with pkgs; [
-      nixfmt-rfc-style
+      nixfmt
       # prettierd
       eslint_d
+      typescript # tsc 7+, used as the TypeScript LSP
       unstablePkgs.rustywind
 
       shellcheck
@@ -45,7 +52,7 @@
       unstablePkgs.charm-freeze # code screenshots
       unstablePkgs.stylua
       unstablePkgs.lua-language-server
-      unstablePkgs.nodePackages_latest.typescript-language-server
+      unstablePkgs.typescript-language-server
 
       vimPlugins.telescope-fzf-native-nvim
       unstablePkgs.vimPlugins.nvim-treesitter.withAllGrammars

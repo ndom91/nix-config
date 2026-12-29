@@ -1,4 +1,4 @@
-{ lib, inputs, stateVersion, unstablePkgs, config, pkgs, pkgs2505, ... }:
+{ lib, inputs, stateVersion, unstablePkgs, config, pkgs, ... }:
 let
   rose-pine-cursor = pkgs.callPackage ../../packages/rose-pine-cursor/default.nix { };
   fira-sans-nerd-font = pkgs.callPackage ../../packages/fira-sans-nerd-font/default.nix { };
@@ -40,7 +40,9 @@ in
 
   powerManagement.enable = true;
 
-  system.stateVersion = stateVersion;
+  system = {
+    stateVersion = stateVersion;
+  };
 
   age.secrets.cbaseKey.file = ../../secrets/cbaseKey.age;
   age.secrets.wutangKey.file = ../../secrets/wutangKey.age;
@@ -56,10 +58,9 @@ in
   };
 
   boot = {
-    plymouth = {
-      enable = true;
-      theme = "breeze";
-    };
+    # Replaced by bootvine, both would compete for the LUKS prompt
+    plymouth.enable = false;
+    consoleLogLevel = 3;
     loader.systemd-boot = {
       enable = true;
       configurationLimit = 10;
@@ -200,22 +201,17 @@ in
   systemd.services.NetworkManager-wait-online.enable = false;
 
   systemd.user.units.swaync.enable = true;
-  systemd.services."flatpak-managed-install" = {
-    serviceConfig = {
-      ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
-    };
-  };
 
   # SuspendEstimationSec defeaults to 1h;
   # HibernateDelaySec defaults to 2h
   # See: https://www.freedesktop.org/software/systemd/man/latest/systemd-sleep.conf.html#Description
-  systemd.sleep.extraConfig = ''
-    AllowHiberation=yes
-    SuspendEstimationSec=30m
-    HibernateDelaySec=1h
-    AllowSuspendThenHibernate=yes
+  systemd.sleep.settings.Sleep = {
+    AllowHibernation = "yes";
+    SuspendEstimationSec = "30m";
+    HibernateDelaySec = "1h";
+    AllowSuspendThenHibernate = "yes";
     # Currently on s2idle supported; see `cat /sys/power/mem_sleep`
-  '';
+  };
 
   security = {
     rtkit.enable = true;
@@ -251,7 +247,7 @@ in
 
     graphics = {
       enable = true;
-      extraPackages = with unstablePkgs; [
+      extraPackages = with pkgs; [
         intel-media-driver
         intel-compute-runtime
 
@@ -271,9 +267,10 @@ in
   };
 
   home-manager = {
-    extraSpecialArgs = { inherit rose-pine-cursor inputs unstablePkgs fira-sans-nerd-font stateVersion pkgs2505; };
+    extraSpecialArgs = { inherit rose-pine-cursor inputs unstablePkgs fira-sans-nerd-font stateVersion; };
     useGlobalPkgs = true;
     useUserPackages = true;
+    backupFileExtension = "hm-backup";
     users = {
       "ndo" = import ./home.nix;
     };
@@ -292,7 +289,7 @@ in
     # cpupower-gui
     # powerstat
     rose-pine-cursor
-    inputs.nixos-needtoreboot.packages.${pkgs.system}.default
+    inputs.nixos-needtoreboot.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     wirelesstools # iwconfig, iwlist, etc.
     opensnitch # network activity monitor / firewall
@@ -304,6 +301,7 @@ in
     orca-slicer
 
     bottles # Wine Manager
+    android-tools # adb
   ];
 
   console = {
@@ -337,7 +335,7 @@ in
     };
     extraPortals = with pkgs; [
       xdg-desktop-portal-gtk
-      inputs.hyprland.packages.${pkgs.system}.xdg-desktop-portal-hyprland
+      pkgs.xdg-desktop-portal-hyprland
     ];
   };
 
@@ -345,17 +343,17 @@ in
     hyprland = {
       enable = true;
       withUWSM = true;
-      package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-      portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+      package = pkgs.hyprland;
+      portalPackage = pkgs.xdg-desktop-portal-hyprland;
     };
 
-    light.enable = true;
-    adb.enable = true;
     kdeconnect.enable = false; # TODO: Wasn't connecting to ndo-op9
   };
 
   # System Services
   services = {
+    bootvine.enable = true;
+
     displayManager = {
       defaultSession = "hyprland";
     };
@@ -366,7 +364,7 @@ in
 
     dbus.implementation = "broker";
     dbus.packages = with pkgs; [
-      gcr
+      gcr_3
       gnome-settings-daemon
     ];
 
@@ -393,13 +391,15 @@ in
 
     resolved = {
       enable = true;
-      llmnr = "false";
-      domains = [
-        "puff.lan"
-      ];
-      fallbackDns = [ ];
-      # [] = none
-      # null = upstream defauls
+      settings.Resolve = {
+        LLMNR = "false";
+        Domains = [
+          "puff.lan"
+        ];
+        FallbackDNS = [ ];
+        # [] = none
+        # null = upstream defauls
+      };
     };
 
     fwupd.enable = true;
@@ -418,7 +418,7 @@ in
       enable = true;
       nssmdns4 = true;
       openFirewall = true;
-      browseDomains = [
+      settings.server.browse-domains = [
         "puff.lan"
       ];
     };
@@ -511,9 +511,24 @@ in
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
   };
+  # Wi-Fi can come up long after boot, so wait for working DNS. Started by a
+  # timer rather than default.target to keep that wait out of the boot itself.
   systemd.services.flatpak-managed-install = {
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
+    wantedBy = lib.mkForce [ ];
+    serviceConfig = {
+      TimeoutStartSec = "infinity";
+      ExecStartPre = pkgs.writeShellScript "wait-for-flathub-dns" ''
+        until ${lib.getExe pkgs.getent} ahosts dl.flathub.org >/dev/null; do
+          ${pkgs.coreutils}/bin/sleep 5
+        done
+      '';
+    };
+  };
+  systemd.timers.flatpak-managed-install = {
+    wantedBy = [ "timers.target" ];
+    timerConfig.OnActiveSec = "10s";
+    # Rerun on rebuild when the declared flatpaks change
+    restartTriggers = [ config.systemd.services.flatpak-managed-install.serviceConfig.ExecStart ];
   };
 
   # TODO: systemd-resolved seems to need restarted after every fresh boot once I make it to `graphical-session.target`.

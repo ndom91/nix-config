@@ -14,7 +14,7 @@
           before_sleep_cmd = "${pkgs.systemd}/bin/loginctl lock-session";
 
           # to avoid having to press a key twice to turn on the display.
-          after_sleep_cmd = "${inputs.hyprland.packages.${pkgs.system}.hyprland}/bin/hyprctl dispatch dpms on";
+          after_sleep_cmd = "${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'";
           inhibit_sleep = 3;
         };
         listener = [
@@ -37,8 +37,8 @@
           {
             # 11m - turn off the screen
             timeout = 660;
-            on-timeout = "${inputs.hyprland.packages.${pkgs.system}.hyprland}/bin/hyprctl dispatch dpms off";
-            on-resume = "${inputs.hyprland.packages.${pkgs.system}.hyprland}/bin/hyprctl dispatch dpms on";
+            on-timeout = "${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'";
+            on-resume = "${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'";
           }
           {
             # 1hr - suspend-then-hibernate

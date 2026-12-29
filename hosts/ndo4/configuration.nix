@@ -1,4 +1,4 @@
-{ lib, inputs, stateVersion, unstablePkgs, config, pkgs, pkgs2505, ... }:
+{ lib, inputs, stateVersion, unstablePkgs, config, pkgs, ... }:
 let
   rose-pine-cursor = pkgs.callPackage ../../packages/rose-pine-cursor/default.nix { };
   fira-sans-nerd-font = pkgs.callPackage ../../packages/fira-sans-nerd-font/default.nix { };
@@ -189,7 +189,7 @@ in
   };
 
   home-manager = {
-    extraSpecialArgs = { inherit rose-pine-cursor inputs unstablePkgs fira-sans-nerd-font stateVersion pkgs2505; };
+    extraSpecialArgs = { inherit rose-pine-cursor inputs unstablePkgs fira-sans-nerd-font stateVersion; };
     useGlobalPkgs = true;
     useUserPackages = true;
     users = {
@@ -203,7 +203,7 @@ in
     rose-pine-cursor # Hyprcursor rose-pine theme
     logitech-udev-rules # Solaar
     lact # AMDGPU Controller
-    inputs.nixos-needtoreboot.packages.${pkgs.system}.default
+    inputs.nixos-needtoreboot.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     opensnitch
     opensnitch-ui
@@ -245,7 +245,7 @@ in
     };
     extraPortals = with pkgs; [
       xdg-desktop-portal-gtk
-      inputs.hyprland.packages.${pkgs.system}.xdg-desktop-portal-hyprland
+      pkgs.xdg-desktop-portal-hyprland
     ];
   };
 
@@ -253,8 +253,8 @@ in
     hyprland = {
       enable = true;
       withUWSM = true;
-      package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-      portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+      package = pkgs.hyprland;
+      portalPackage = pkgs.xdg-desktop-portal-hyprland;
     };
   };
 
@@ -293,12 +293,14 @@ in
 
     resolved = {
       enable = true;
-      domains = [
-        "puff.lan"
-      ];
-      fallbackDns = [ ];
-      # [] = none
-      # null = upstream defauls
+      settings.Resolve = {
+        Domains = [
+          "puff.lan"
+        ];
+        FallbackDNS = [ ];
+        # [] = none
+        # null = upstream defauls
+      };
     };
 
     fwupd.enable = true;
@@ -326,7 +328,7 @@ in
     avahi = {
       enable = true;
       # domainName = "puff.lan";
-      browseDomains = [
+      settings.server.browse-domains = [
         "local"
         "puff.lan"
       ];

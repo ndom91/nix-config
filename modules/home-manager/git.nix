@@ -3,17 +3,17 @@
   programs.gh.enable = true;
   programs.git = {
     enable = true;
-    userName = "ndom91";
-    userEmail = "yo@ndo.dev";
     signing = {
       key = "~/.ssh/id_ndo4.pub";
       signByDefault = true;
     };
-    aliases = {
-      pr = "pull --rebase";
-    };
     # difftastic.enable = true;
-    extraConfig = {
+    settings = {
+      user = {
+        name = "ndom91";
+        email = "yo@ndo.dev";
+      };
+      alias.pr = "pull --rebase";
       init = {
         defaultBranch = "main";
       };

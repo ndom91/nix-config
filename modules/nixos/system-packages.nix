@@ -53,7 +53,7 @@
     pavucontrol # PulseAudio Volume Control
     pciutils # lspci
     powertop # Power TOP displays power consumption
-    python312Packages.requests # Python Requests
+    python313Packages.requests # Python Requests
     qemu # QEMU
     rclone # cloud storage client
     ripgrep # rg
@@ -83,9 +83,9 @@
     # zoxide # cd replacement
 
     # bibata-cursors-translucent
-    xorg.xrdb
-    xorg.xsetroot
-    xorg.xprop
+    xrdb
+    xsetroot
+    xprop
 
     zsa-udev-rules # Voyager Oryx
     keymapp # ZSA Flasher Util

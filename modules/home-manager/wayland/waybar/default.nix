@@ -53,8 +53,8 @@ let
         "DP-1" = [ 2 3 ];
         "DP-2" = [ 1 ];
       };
-      on-scroll-down = "hyprctl dispatch workspace e-1";
-      on-scroll-up = "hyprctl dispatch workspace e+1";
+      on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
+      on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
       all-outputs = false;
     };
     cpu = {
@@ -132,7 +132,7 @@ let
       tooltip-format = "{device_alias}";
       tooltip-format-connected = " {device_enumerate} {device_battery_percentage}%";
       tooltip-format-enumerate-connected = "{device_alias}";
-      # on-click-right = "${pkgs.blueberry}/bin/blueberry";
+      # on-click-right = "${pkgs.blueman}/bin/blueman-manager";
       on-click-right = "blueman-manager";
     };
     tray = {
@@ -249,8 +249,8 @@ let
         "DP-1" = [ 2 3 ];
         "DP-2" = [ 1 ];
       };
-      on-scroll-down = "hyprctl dispatch workspace e-1";
-      on-scroll-up = "hyprctl dispatch workspace e+1";
+      on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
+      on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
       all-outputs = false;
     };
   };
@@ -341,8 +341,8 @@ let
         # active = "";
         # default = "";
       };
-      on-scroll-down = "hyprctl dispatch workspace e-1";
-      on-scroll-up = "hyprctl dispatch workspace e+1";
+      on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
+      on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
       all-outputs = false;
     };
     cpu = {
@@ -424,7 +424,7 @@ let
       tooltip-format = "{device_alias}";
       tooltip-format-connected = " {device_enumerate}";
       tooltip-format-enumerate-connected = "{device_alias}";
-      on-click-right = "${pkgs.blueberry}/bin/blueberry";
+      on-click-right = "${pkgs.blueman}/bin/blueman-manager";
     };
     tray = {
       icon-size = 16;
@@ -553,8 +553,8 @@ let
         # active = "";
         # default = "";
       };
-      on-scroll-down = "hyprctl dispatch workspace e-1";
-      on-scroll-up = "hyprctl dispatch workspace e+1";
+      on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
+      on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
       all-outputs = false;
     };
     cpu = {
@@ -636,7 +636,7 @@ let
       tooltip-format = "{device_alias}";
       tooltip-format-connected = " {device_enumerate}";
       tooltip-format-enumerate-connected = "{device_alias}";
-      on-click-right = "${pkgs.blueberry}/bin/blueberry";
+      on-click-right = "${pkgs.blueman}/bin/blueman-manager";
     };
     tray = {
       icon-size = 16;
@@ -780,8 +780,8 @@ let
       persistent-workspaces = {
         "eDP-1" = [ 1 2 ];
       };
-      on-scroll-down = "hyprctl dispatch workspace e-1";
-      on-scroll-up = "hyprctl dispatch workspace e+1";
+      on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
+      on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
       all-outputs = false;
     };
     cpu = {
@@ -857,7 +857,7 @@ let
       tooltip-format = "{device_alias}";
       tooltip-format-connected = " {device_enumerate}";
       tooltip-format-enumerate-connected = "{device_alias}";
-      on-click-right = "${pkgs.blueberry}/bin/blueberry";
+      on-click-right = "${pkgs.blueman}/bin/blueman-manager";
     };
     tray = {
       icon-size = 16;
@@ -1019,8 +1019,8 @@ let
       persistent-workspaces = {
         "DP-1" = [ 3 4 ];
       };
-      on-scroll-down = "hyprctl dispatch workspace e-1";
-      on-scroll-up = "hyprctl dispatch workspace e+1";
+      on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
+      on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
       all-outputs = false;
     };
     "custom/notification" = {
@@ -1104,7 +1104,7 @@ let
       tooltip-format = "{device_alias}";
       tooltip-format-connected = " {device_enumerate}";
       tooltip-format-enumerate-connected = "{device_alias}";
-      on-click-right = "${pkgs.blueberry}/bin/blueberry";
+      on-click-right = "${pkgs.blueman}/bin/blueman-manager";
     };
     wireplumber = {
       format = "<span font='12' rise='-2pt'> </span> {volume}";

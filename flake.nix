@@ -1,18 +1,16 @@
 {
   description = "ndom91 flake";
   inputs = {
-    pkgs2505.url = "github:nixos/nixpkgs/nixos-25.05";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # pkgs2505.url = "github:nixos/nixpkgs/nixos-25.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.darwin.follows = "";
-      inputs.home-manager.follows = "home-manager";
     };
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
@@ -23,19 +21,14 @@
     nixos-needtoreboot.inputs.nixpkgs.follows = "nixpkgs";
 
     # Applications
-    hyprland.url = "github:hyprwm/Hyprland";
     rose-pine-hyprcursor = {
       url = "github:ndom91/rose-pine-hyprcursor";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.hyprlang.follows = "hyprland/hyprlang";
     };
     nix-colors.url = "github:misterio77/nix-colors";
-    catppuccin.url = "github:catppuccin/nix";
+    catppuccin.url = "github:catppuccin/nix/release-26.11";
 
-    neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
     isd.url = "github:isd-project/isd"; # Interactive SystemD TUI
-    ghostty.url = "github:ghostty-org/ghostty"; # Terminal Emulator
-    # ghostty.url = "github:ghostty-org/ghostty?ref=v1.1.3"; # Terminal Emulator
     # superfile.url = "github:MHNightCat/superfile"; # Terminal File Manager
     # tsui.url = "github:guibou/tsui/fix_nix_run"; # Tailsccale TUI
     # nixcord = {
@@ -46,7 +39,7 @@
 
   outputs = { self, unstable, nixpkgs, ... } @inputs:
     let
-      stateVersion = "25.05";
+      stateVersion = "25.11";
       system = "x86_64-linux";
 
       pkgs = import nixpkgs {

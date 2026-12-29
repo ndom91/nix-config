@@ -1,4 +1,4 @@
-{ fira-sans-nerd-font, rose-pine-cursor, lib, inputs, stateVersion, config, pkgs, unstablePkgs, pkgs2505, ... }:
+{ fira-sans-nerd-font, rose-pine-cursor, lib, inputs, stateVersion, config, pkgs, unstablePkgs, ... }:
 {
   imports = with rose-pine-cursor inputs pkgs unstablePkgs; [
     inputs.catppuccin.homeModules.catppuccin
@@ -12,7 +12,7 @@
     homeDirectory = "/home/ndo";
     stateVersion = stateVersion;
     packages = [
-      inputs.home-manager.packages.${pkgs.system}.home-manager # home-manager binary
+      inputs.home-manager.packages.${pkgs.stdenv.hostPlatform.system}.home-manager # home-manager binary
       fira-sans-nerd-font
     ];
   };
@@ -24,37 +24,33 @@
   colorScheme = inputs.nix-colors.colorSchemes.rose-pine;
 
   # ndo-gb overrides
-  wayland.windowManager.hyprland = {
-    settings = {
-      monitor = lib.mkForce [
-        "eDP-1,preferred,auto,1"
-        "DP-1,preferred,auto,1"
-      ];
-      workspace = [
-        "1,monitor:eDP-1,default:true"
-        "2,monitor:eDP-1"
-        "3,monitor:DP-1,default:true"
-      ];
-      bindl = [
-        # trigger when the switch is turning on
-        ",switch:on:Lid Switch,exec,hyprctl keyword monitor 'eDP-1,disable'"
-        ",switch:off:Lid Switch,exec,hyprctl keyword monitor 'eDP-1,preferred,auto,1'"
-      ];
-      bind = [
-        ",XF86Launch2, exec, /home/ndo/.config/rofi/bin/screenshot"
-      ];
-      input = {
-        touchpad = {
-          clickfinger_behavior = true;
-        };
-      };
+  wayland.windowManager.hyprland.extraConfig = ''
+    hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1 })
+    hl.monitor({ output = "DP-1", mode = "preferred", position = "auto", scale = 1 })
+
+    hl.workspace_rule({ workspace = "1", monitor = "eDP-1", default = true })
+    hl.workspace_rule({ workspace = "2", monitor = "eDP-1" })
+    hl.workspace_rule({ workspace = "3", monitor = "DP-1", default = true })
+
+    hl.config({
+      input = { touchpad = { clickfinger_behavior = true } },
       gestures = {
-        workspace_swipe_distance = 200;
-        workspace_swipe_create_new = false;
-        workspace_swipe_forever = true;
-      };
-    };
-  };
+        workspace_swipe_distance = 200,
+        workspace_swipe_create_new = false,
+        workspace_swipe_forever = true,
+      },
+    })
+
+    hl.bind("XF86Launch2", hl.dsp.exec_cmd("/home/ndo/.config/rofi/bin/screenshot"))
+
+    -- Turn the internal display off while the lid is closed
+    hl.bind("switch:on:Lid Switch", function()
+      hl.monitor({ output = "eDP-1", disabled = true })
+    end, { locked = true })
+    hl.bind("switch:off:Lid Switch", function()
+      hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1 })
+    end, { locked = true })
+  '';
 
   services = {
     network-manager-applet.enable = true;

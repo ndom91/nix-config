@@ -8,6 +8,12 @@
     ];
   };
 
+  # Only the Home Manager side is themed
+  catppuccin = {
+    enable = true;
+    autoEnable = false;
+  };
+
   nix = {
     settings = {
       auto-optimise-store = true;
@@ -103,18 +109,6 @@
   age.identityPaths = [
     "${config.users.users.ndo.home}/.ssh/id_ndo4"
   ];
-  age.secrets.openai = {
-    file = ../../secrets/openai.age;
-    owner = "ndo";
-    group = "users";
-    mode = "644";
-  };
-  age.secrets.anthropic = {
-    file = ../../secrets/anthropic.age;
-    owner = "ndo";
-    group = "users";
-    mode = "644";
-  };
   age.secrets.pvpn_uk = {
     file = ../../secrets/pvpn_uk.age;
     owner = "ndo";

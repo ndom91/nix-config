@@ -28,7 +28,7 @@
       }
       {
         "label" = "logout";
-        "action" = "${inputs.hyprland.packages.${pkgs.system}.hyprland}/bin/hyprctl dispatch exit 0";
+        "action" = "${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.exit()'";
         "text" = "Logout";
         "keybind" = "e";
       }

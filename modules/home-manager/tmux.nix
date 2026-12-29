@@ -1,89 +1,47 @@
-{ pkgs, config, lib, unstablePkgs, input, ... }:
+{ pkgs, unstablePkgs, ... }:
 let
-  pythonInputs = (unstablePkgs.python312.withPackages (p: with p; [
-    libtmux
-    pip
-  ]));
-
-  tmux-window-name = pkgs.tmuxPlugins.mkTmuxPlugin {
-    pluginName = "tmux-window-name";
-    version = "2024-03-08";
+  tmux-ai-window-name = pkgs.tmuxPlugins.mkTmuxPlugin {
+    pluginName = "tmux-ai-window-name";
+    version = "0-unstable-2026-06-25";
     src = pkgs.fetchFromGitHub {
-      owner = "ofirgall";
-      repo = "tmux-window-name";
-      rev = "64f95f3ab7b9ab9fb1b46ee48591e6760edf8fd7";
-      sha256 = "sha256-R/2UUGpriDmt3LPntLMxciMUEqTf2mbxKQOTXv6f6zY=";
+      owner = "ndom91";
+      repo = "tmux-ai-window-name";
+      rev = "94b2f58e84ed7eb5f4b5f65e2c526f29182e16b4";
+      hash = "sha256-T6BrxwO8Xl29GhC+hELeDCO53fxiaTxQJBtQpB6VmhM=";
     };
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    rtpFilePath = "tmux_window_name.tmux";
-    postInstall = ''
-      # NIX_BIN_PATH="${builtins.getEnv "HOME"}/.nix-profile/bin"
-      NIX_BIN_PATH="/nix/store"
-      # Update USR_BIN_REMOVER with .nix-profile PATH
-      # sed -i "s|^USR_BIN_REMOVER.*|USR_BIN_REMOVER = (r\'^$NIX_BIN_PATH/(.+)( --.*)?\', r\'\\\\g<1>\')|" $target/scripts/rename_session_windows.py
-
-      # Update substitute_sets with .nix-profile PATHs
-      # sed -i "s|^\ssubstitute_sets: List.*|    substitute_sets: List[Tuple] = field(default_factory=lambda: [(\'/$NIX_BIN_PATH/(.+) --.*\', \'\\\\g<1>\'), (r\'.+ipython([32])\', r\'ipython\\\\g<1>\'), USR_BIN_REMOVER, (r\'(bash) (.+)/(.+[ $])(.+)\', \'\\\\g<3>\\\\g<4>\')])|" $target/scripts/rename_session_windows.py
-
-      # Update dir_programs with .nix-profile PATH for applications
-      # sed -i "s|^\sdir_programs: List.*|    dir_programs: List[str] = field(default_factory=lambda: [["$NIX_BIN_PATH/vim", "$NIX_BIN_PATH/vi", "$NIX_BIN_PATH/git", "$NIX_BIN_PATH/nvim"]])|" $target/scripts/rename_session_windows.py
-
-      for f in tmux_window_name.tmux scripts/rename_session_windows.py; do
-        wrapProgram $target/$f \
-          --prefix PATH : ${lib.makeBinPath [pythonInputs]}
-      done
-    '';
+    rtpFilePath = "tmux_ai_window_name.tmux";
+    # Patched into the scripts' shebangs, there is no global python3
+    buildInputs = [ pkgs.python3 ];
   };
 in
 {
+  home.packages = [ pkgs.sesh ];
+
+  xdg.configFile."tmux/scripts" = {
+    source = ../../dotfiles/tmux/scripts;
+    recursive = true;
+  };
+
   programs.tmux = {
     enable = true;
     package = unstablePkgs.tmux;
     clock24 = true;
     keyMode = "vi";
-    # newSession = true;
     historyLimit = 10000;
     prefix = "C-a";
     plugins = [
+      pkgs.tmuxPlugins.sensible
       {
-        plugin = tmux-window-name;
+        plugin = tmux-ai-window-name;
         extraConfig = ''
-          # tmux-window-name
-          # set -g @tmux_window_name_log_level "'DEBUG'"
-          set -g @tmux_window_name_substitute_sets "[('/nix/store/.*/bin/(.+)', '\\g<1>')]"
-          set -g @tmux_window_name_dir_programs "['vim', 'vi', 'git', '/nix/store/.*/bin/nvim', 'nvim']"
-          set -g @tmux_window_name_show_program_args "False"
+          set -g @ai_window_name_mode 'local'
+          set -g @ai_window_name_local_url 'https://llama-dash.puff.lan/v1/chat/completions'
+          set -g @ai_window_name_local_model 'gemma-4-26B-A4B'
+          set -g @ai_window_name_debug 'off'
+          # Not managed by Nix, holds @ai_window_name_local_api_key
+          source-file -q ~/.config/tmux/secrets.conf
         '';
       }
-      # set -g @tmux_window_name_substitute_sets "[('/home/${config.home.username}/.nix-profile/bin/(.+) --.*', '\\g<1>')]"
-      # {
-      #   plugin = unstablePkgs.tmuxPlugins.catppuccin;
-      #   extraConfig = ''
-      #     set -g @catppuccin_flavour 'mocha'
-      #
-      #     # set -g @catppuccin_user off
-      #     # set -g @catppuccin_host off
-      #     set -g @catppuccin_date_time "%Y-%m-%d %H:%M"
-      #
-      #     set -g @catppuccin_window_left_separator "█"
-      #     set -g @catppuccin_window_right_separator "█"
-      #     set -g @catppuccin_window_number_position "right"
-      #     set -g @catppuccin_window_middle_separator "  █"
-      #     set -g @catppuccin_window_status_enable "no"
-      #     set -g @catppuccin_window_default_fill "number"
-      #     set -g @catppuccin_window_default_text "#W"
-      #     set -g @catppuccin_window_current_fill "number"
-      #     set -g @catppuccin_window_current_text "#W"
-      #
-      #     set -g @catppuccin_status_modules_left ""
-      #     set -g @catppuccin_status_modules_right "host prefix_highlight"
-      #     set -g @catppuccin_status_left_separator "█"
-      #     set -g @catppuccin_status_right_separator "█ "
-      #     set -g @catppuccin_status_right_separator_inverse "no"
-      #     set -g @catppuccin_status_fill "all"
-      #     set -g @catppuccin_status_connect_separator "no"
-      #   '';
-      # }
       {
         plugin = unstablePkgs.tmuxPlugins.rose-pine;
         extraConfig = ''
@@ -91,11 +49,7 @@ in
           set -g @rose_pine_bar_bg_disable 'on'
           set -g @rose_pine_date_time "%d.%m. %H:%M"
           set -g @rose_pine_directory 'off'
-          # set -g @rose_pine_bar_bg_disabled_color_option 'default'
-          # set -g @rose_pine_status_right_append_section '#{tmux_mode_indicator}'
 
-          # set -g @rose_pine_default_window_behavior 'on'
-  
           set -g @rose_pine_disable_active_window_menu 'on'
           set -g @rose_pine_show_current_program 'on'
           set -g @rose_pine_show_pane_directory 'on'
@@ -109,52 +63,40 @@ in
       {
         plugin = pkgs.tmuxPlugins.tmux-thumbs;
         extraConfig = ''
+          set -g @thumbs-key F
           set -g @thumbs-command 'echo -n {} | wl-copy'
         '';
       }
     ];
     extraConfig = ''
-      # Quick escape back to insert mode in nvim
-      set -sg escape-time 10
+      # start panes at 1 - 0 is too far away :)
+      set -g base-index 1
+      set -g pane-base-index 1
+      set-option -g renumber-windows on
+
+      # basic settings
+      set-window-option -g xterm-keys on # for vim
+      set-window-option -g monitor-activity on
+      setw -g aggressive-resize on
+      set -g mouse on
+      set -s escape-time 10
+      set -ga terminal-features "*:hyperlinks"
+      set -g default-terminal "tmux-256color"
+      set -ag terminal-overrides ",xterm-256color:RGB"
+
+      # coding agents
+      set -g extended-keys on
+      set -g extended-keys-format csi-u
 
       # Setup 'v' to begin selection as in Vim
-      bind-key -T edit-mode-vi Up send-keys -X history-up
-      bind-key -T edit-mode-vi Down send-keys -X history-down
       unbind-key -T copy-mode-vi Space     ;   bind-key -T copy-mode-vi v send-keys -X begin-selection
-      unbind-key -T copy-mode-vi Enter     ;   bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "reattach-to-user-namespace xclip"
+      unbind-key -T copy-mode-vi Enter     ;   bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "wl-copy"
       unbind-key -T copy-mode-vi C-v       ;   bind-key -T copy-mode-vi C-v send-keys -X rectangle-toggle
       unbind-key -T copy-mode-vi [         ;   bind-key -T copy-mode-vi [ send-keys -X begin-selection
       unbind-key -T copy-mode-vi ]         ;   bind-key -T copy-mode-vi ] send-keys -X copy-selection
 
       # for nested tmux sessions
-      set -g prefix C-a
       bind-key a send-prefix
-
-      setw -g aggressive-resize on
-
-      # basic settings
-      set-window-option -g xterm-keys on # for vim
-      set-window-option -g monitor-activity on
-      # use mouse # More on mouse support http://floriancrouzat.net/2010/07/run-tmux-with-mouse-support-in-mac-os-x-terminal-app/
-      set -g history-limit 30000
-      set -g mouse on
-
-
-      # start panes at 1 - 0 is too far away :)
-      set -g base-index 1
-      set -g pane-base-index 1
-      set-window-option -g pane-base-index 1
-      set-option -g renumber-windows on
-
-      # Undercurl
-      set -g default-terminal "xterm-256color"
-      set -as terminal-overrides ',*:Smulx=\E[4::%p1%dm'  # undercurl support
-      set -as terminal-overrides ',*:Setulc=\E[58::2::%p1%{65536}%/%d::%p1%{256}%/%{255}%&%d::%p1%{255}%&%d%;m'  # underscore colours - needs tmux-3.0
-
-      # FZF-TMUX WINDOW SWITCH
-      bind-key    -T prefix s                choose-tree
-      bind-key    -T prefix W                choose-window
-      bind        -T prefix w                run-shell -b "$HOME/.dotfiles/scripts/tmux-switch-panes.sh"
 
       # Titles (window number, program name, active (or not))
       set-option -g set-titles on
@@ -165,6 +107,28 @@ in
       unbind C-b # unbind default leader key
       unbind '"' # unbind horizontal split
       unbind %   # unbind vertical split
+      unbind d   # unbind detach
+
+      # Sesh
+      bind-key x kill-pane # skip "kill-pane 1? (y/n)" prompt
+      set -g detach-on-destroy off  # don't exit from tmux when closing a session
+      bind -N "last-session (via sesh) " L run-shell "sesh last"
+
+      unbind s
+      bind-key s run-shell "sesh connect \"$(
+        sesh list --icons | fzf-tmux -p 80%,70% \
+          --no-sort --ansi --border-label ' sesh ' --prompt '⚡  ' \
+          --header '  ^a all ^t tmux ^g configs ^x zoxide ^d tmux kill ^f find' \
+          --bind 'tab:down,btab:up' \
+          --bind 'ctrl-a:change-prompt(⚡  )+reload(sesh list --icons)' \
+          --bind 'ctrl-t:change-prompt(🪟  )+reload(sesh list -t --icons)' \
+          --bind 'ctrl-g:change-prompt(⚙️  )+reload(sesh list -c --icons)' \
+          --bind 'ctrl-x:change-prompt(📁  )+reload(sesh list -z --icons)' \
+          --bind 'ctrl-f:change-prompt(🔎  )+reload(fd -H -d 2 -t d -E .Trash . ~)' \
+          --bind 'ctrl-d:execute(tmux kill-session -t {2..})+change-prompt(⚡  )+reload(sesh list --icons)' \
+          --preview-window 'right:50%' \
+          --preview '~/.config/tmux/scripts/sesh-preview.sh {}'
+      )\""
 
       # reload tmux conf
       bind-key r source-file ~/.config/tmux/tmux.conf \; display-message "~/.config/tmux/tmux.conf reloaded"
@@ -174,17 +138,30 @@ in
       bind-key v split-window -h # split pane vertically
 
       # windows
+      unbind w
+      bind-key w run-shell "~/.config/tmux/scripts/tmux-window-picker.sh"
       bind-key m new-window
-      bind C-j previous-window
-      bind C-k next-window
-      bind-key C-a last-window # C-a C-a for last active window
+      bind C-p previous-window
+      bind C-n next-window
+      bind-key C-a switch-client -l # C-a C-a for last active session
       bind A command-prompt "rename-window %%"
 
-      # use the vim motion keys to move between panes
-      bind-key h select-pane -L
-      bind-key j select-pane -D
-      bind-key k select-pane -U
-      bind-key l select-pane -R
+      # Smart pane switching with awareness of Vim splits.
+      # See: https://github.com/christoomey/vim-tmux-navigator
+      vim_pattern='(\S+/)?g?\.?(view|l?n?vim?x?|fzf)(diff)?(-wrapped)?'
+      is_vim="ps -o state= -o comm= -t '#{pane_tty}' \
+          | grep -iqE '^[^TXZ ]+ +''${vim_pattern}$'"
+      bind-key -n 'C-h' if-shell "$is_vim" 'send-keys C-h'  'select-pane -L'
+      bind-key -n 'C-j' if-shell "$is_vim" 'send-keys C-j'  'select-pane -D'
+      bind-key -n 'C-k' if-shell "$is_vim" 'send-keys C-k'  'select-pane -U'
+      bind-key -n 'C-l' if-shell "$is_vim" 'send-keys C-l'  'select-pane -R'
+      bind-key -n 'C-\' if-shell "$is_vim" 'send-keys C-\\' 'select-pane -l'
+
+      bind-key -T copy-mode-vi 'C-h' select-pane -L
+      bind-key -T copy-mode-vi 'C-j' select-pane -D
+      bind-key -T copy-mode-vi 'C-k' select-pane -U
+      bind-key -T copy-mode-vi 'C-l' select-pane -R
+      bind-key -T copy-mode-vi 'C-\' select-pane -l
 
       # Resizing
       bind-key C-h resize-pane -L 5
@@ -192,12 +169,8 @@ in
       bind-key C-k resize-pane -U 5
       bind-key C-l resize-pane -R 5
 
-      # use vim motion keys while in copy mode
-      setw -g mode-keys vi
-
-      # layouts
-      bind o select-layout 4582,187x95,0,0[187x69,0,0,0,187x25,0,70,23]
-      bind C-r rotate-window
+      # Zoom indicator - "Z" in status-right when pane is zoomed
+      set -ga status-right "#{?window_zoomed_flag, Z,}"
     '';
   };
 }

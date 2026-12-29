@@ -131,14 +131,6 @@
   # programs.bat.theme = "Coldark-Dark";
 
   programs.bash.initExtra = ''
-    if [ -f /run/agenix/openai ]; then
-      OPENAI_API_KEY=$(cat /run/agenix/openai)
-      export OPENAI_API_KEY
-    fi
-    if [ -f /run/agenix/anthropic ]; then
-      ANTHROPIC_API_KEY=$(cat /run/agenix/anthropic)
-      export ANTHROPIC_API_KEY
-    fi
 
     if [ -f "$HOME/.dotfiles/colorscripts/blocks.sh" ]; then
       "$HOME/.dotfiles/colorscripts/blocks.sh"
@@ -150,10 +142,6 @@
       export PNPM_HOME="$HOME/.pnpm-global"
     fi
    
-    # Opencode
-    if [ -d "$HOME/.opencode" ]; then
-      export PATH=$HOME/.opencode/bin:$PATH
-    fi
 
     # BUN
     if [ -f "$HOME/.bun/bin/bun" ]; then

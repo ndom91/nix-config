@@ -29,9 +29,7 @@
 
   # Vite large project workarounds - https://vitejs.dev/guide/troubleshooting#requests-are-stalled-forever
   # See also: https://github.com/NixOS/nixpkgs/issues/159964#issuecomment-1252682060
-  systemd.user.extraConfig = ''
-    DefaultLimitNOFILE=524288
-  '';
+  systemd.user.settings.Manager.DefaultLimitNOFILE = 524288;
   # systemd.extraConfig = ''
   #   DefaultLimitNOFILE=524288
   # '';

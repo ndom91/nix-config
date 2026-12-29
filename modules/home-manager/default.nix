@@ -1,6 +1,6 @@
-{ fira-sans-nerd-font, rose-pine-cursor, nix-colors, lib, inputs, stateVersion, config, pkgs, unstablePkgs, pkgs2505, ... }:
+{ fira-sans-nerd-font, rose-pine-cursor, nix-colors, lib, inputs, stateVersion, config, pkgs, unstablePkgs, ... }:
 {
-  imports = with rose-pine-cursor inputs pkgs unstablePkgs pkgs2505; [
+  imports = with rose-pine-cursor inputs pkgs unstablePkgs; [
     # User Packages
     ../../modules/home-manager/user-packages.nix
     # Programming Lanaguages
@@ -15,7 +15,7 @@
     ../../modules/home-manager/git.nix
     ../../modules/home-manager/gtk.nix
     ../../modules/home-manager/kitty.nix
-    ../../modules/home-manager/neofetch.nix
+    # ../../modules/home-manager/neofetch.nix
     ../../modules/home-manager/neovim.nix
     # ../../modules/home-manager/nixcord.nix
     ../../modules/home-manager/scripts
@@ -75,54 +75,6 @@
           # externalDiffCommand = "${pkgs.difftastic}/bin/difft --color=always";
         };
       };
-    };
-  };
-
-  programs.vscode = {
-    enable = true;
-    package = unstablePkgs.vscodium;
-    profiles.default.extensions = with unstablePkgs.vscode-extensions; [
-      # Theme
-      mvllow.rose-pine
-      # General
-      asvetliakov.vscode-neovim
-      # vscodevim.vim
-      github.copilot
-      eamodio.gitlens
-      # Languages
-      esbenp.prettier-vscode
-      # rust-lang.rust-analyzer
-      svelte.svelte-vscode
-    ];
-    profiles.default.userSettings = {
-      "editor.scrollbar.vertical" = "hidden";
-      "editor.scrollbar.verticalScrollbarSize" = 0;
-      "security.workspace.trust.untrustedFiles" = "newWindow";
-      "security.workspace.trust.startupPrompt" = "never";
-      "security.workspace.trust.enabled" = false;
-      "editor.fontFamily" = "'Operator Mono', 'monospace', monospace";
-      "extensions.autoUpdate" = false;
-      "terminal.external.linuxExec" = "ghostty";
-      "telemetry.telemetryLevel" = "off";
-      "window.menuBarVisibility" = "toggle";
-      "[typescript]" = {
-        "editor.defaultFormatter" = "esbenp.prettier-vscode";
-      };
-      "svelte.enable-ts-plugin" = true;
-      "[svelte]" = {
-        "editor.defaultFormatter" = "svelte.svelte-vscode";
-      };
-      "editor.formatOnSave" = true;
-      "editor.defaultFormatter" = "esbenp.prettier-vscode";
-      "editor.fontWeight" = "300";
-      "editor.fontSize" = 13;
-      "vim.smartRelativeLine" = true;
-      "workbench.iconTheme" = "rose-pine-icons";
-      "workbench.colorTheme" = "Rosé Pine";
-      "extensions.experimental.affinity" = {
-        "asvetliakov.vscode-neovim" = 1;
-      };
-      "vscode-neovim.neovimClean" = true;
     };
   };
 

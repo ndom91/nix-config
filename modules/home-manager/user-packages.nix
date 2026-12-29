@@ -1,4 +1,4 @@
-{ inputs, config, unstablePkgs, pkgs, pkgs2505, ... }:
+{ inputs, config, unstablePkgs, pkgs, ... }:
 {
   home.packages = with pkgs; [
     # Graphical Applications
@@ -84,7 +84,7 @@
     mitmproxy # Proxy
     # prettier-d-slim # Prettier Daemon
     # unstablePkgs.nodePackages.wrangler
-    (builtins.getFlake "github:NixOS/nixpkgs/8dfad603247387df1df4826b8bea58efc5d012d8").legacyPackages.${pkgs.system}.nodePackages.wrangler
+    (builtins.getFlake "github:NixOS/nixpkgs/8dfad603247387df1df4826b8bea58efc5d012d8").legacyPackages.${pkgs.stdenv.hostPlatform.system}.nodePackages.wrangler
     unstablePkgs.tree-sitter
     # unstablePkgs.toolong # CLI to tail log files
     # unstablePkgs.tailspin # Log file highlighter
@@ -103,7 +103,8 @@
     rdap # WHOIS replacement domain registration lookup service / CLI from the IETF
     wireshark # Packet Capture
     # rpi-imager # RaspberyPi Flasher
-    claude-code # Anthropic LLM TUI Client
+    unstablePkgs.claude-code # Anthropic LLM TUI Client
+    unstablePkgs.opencode # LLM TUI Client
 
     # Nix Tools
     nvd # Nix Visual Diff
@@ -137,9 +138,9 @@
     # unstablePkgs.yazi # Terminal File Manager
     # netscanner # TUI Subnet Scanner
     # unstablePkgs.termscp # TUI S3/SFTP/etc client
-    # inputs.tsui.packages.${pkgs.system}.tsui # Tailscale TUI Client
-    # inputs.superfile.packages.${pkgs.system}.default # TUI File Manager
-    # inputs.rose-pine-hyprcursor.packages.${pkgs.system}.default
-    # inputs.isd.packages.${pkgs.system}.default # Interactive Systemd
+    # inputs.tsui.packages.${pkgs.stdenv.hostPlatform.system}.tsui # Tailscale TUI Client
+    # inputs.superfile.packages.${pkgs.stdenv.hostPlatform.system}.default # TUI File Manager
+    # inputs.rose-pine-hyprcursor.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # inputs.isd.packages.${pkgs.stdenv.hostPlatform.system}.default # Interactive Systemd
   ];
 }

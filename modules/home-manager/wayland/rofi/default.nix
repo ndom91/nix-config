@@ -8,9 +8,11 @@
   programs.rofi = {
     enable = true;
     # package = pkgs.rofi-wayland;
-    font = "FiraSans Light 12";
-    terminal = lib.getExe pkgs.wezterm;
-    cycle = true;
+    settings = {
+      font = "FiraSans Light 12";
+      terminal = lib.getExe pkgs.wezterm;
+      cycle = true;
+    };
   };
 }
 
