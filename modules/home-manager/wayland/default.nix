@@ -8,7 +8,6 @@
     ./hyprlock.nix
     ./swaync.nix
 
-    ./rofi/default.nix
     ./wlogout.nix
   ];
 
@@ -26,8 +25,14 @@
     _JAVA_OPTIONS = "-Dawt.useSystemAAFontSettings=lcd";
   };
 
+  # Raycast-like launcher (Super + Space)
+  programs.vicinae = {
+    enable = true;
+    systemd.enable = true;
+    mutableSettings = true; # Keep settings editable in the app, on top of the Nix ones
+  };
+
   services = {
-    cliphist.enable = true;
     wlsunset = {
       enable = true;
       latitude = "52.52";

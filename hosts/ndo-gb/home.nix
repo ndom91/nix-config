@@ -18,7 +18,7 @@
       },
     })
 
-    hl.bind("XF86Launch2", hl.dsp.exec_cmd("/home/ndo/.config/rofi/bin/screenshot"))
+    hl.bind("XF86Launch2", hl.dsp.exec_cmd("sleep 1 && flameshot gui"))
 
     -- Turn the internal display off while the lid is closed
     hl.bind("switch:on:Lid Switch", function()

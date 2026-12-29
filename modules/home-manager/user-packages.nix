@@ -76,7 +76,6 @@
     lazydocker # TUI Docker
     starship # Terminal Promps
     whois
-    cliphist # Clipboard History
     parted # GParted Terminal
     ranger # TUI File Manager
     speedtest-rs # Speedtest CLI

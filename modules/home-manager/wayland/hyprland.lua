@@ -182,11 +182,7 @@ hl.bind(mod .. " + Tab", hl.dsp.window.cycle_next()) -- hack to focus floating w
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mod .. " + P", hl.dsp.window.pseudo()) -- dwindle layout
 hl.bind(mod .. " + O", hl.dsp.layout("togglesplit")) -- dwindle layout
-hl.bind(mod .. " + Space", exec(home .. "/.config/rofi/bin/launcher"))
-hl.bind(mod .. " + D", exec(home .. "/.config/rofi/bin/launcher"))
-hl.bind(mod .. " + E", exec(home .. "/.config/rofi/bin/emoji"))
-hl.bind(mod .. " + C", exec(home .. "/.config/rofi/bin/cliphist"))
-hl.bind(mod .. " + S", exec(home .. "/.config/rofi/bin/screenshot"))
+hl.bind(mod .. " + Space", exec("vicinae toggle"))
 -- Start/stop video recording
 hl.bind(
   mod .. " + SHIFT + S",

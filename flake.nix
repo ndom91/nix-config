@@ -27,7 +27,7 @@
   outputs = { self, unstable, nixpkgs, ... } @inputs:
     let
       stateVersion = "25.11";
-      system = "x86_64-linux";
+          system = "x86_64-linux";
 
       pkgs = import nixpkgs {
         system = system;

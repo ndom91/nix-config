@@ -68,9 +68,12 @@
     package = unstablePkgs.lazygit;
     settings = {
       git = {
-        paging = {
-          colorArg = "always";
-        };
+        diffRenderers = [
+          {
+            type = "rawGit";
+            colorArg = "always";
+          }
+        ];
       };
     };
   };
