@@ -2,9 +2,9 @@
 
 # NixOS Configs
 
-## 🏗️Overview
+## 🏗️ Overview
 
-This repository started off with my preexisting [dotfiles](https://github.com/ndom91/dotfiles) and I've since migrated almost all of that to declarative nix configuration files which you can find here!
+This repository started off with my preexisting [dotfiles](https://github.com/ndom91/dotfiles) and I've since migrated almost all of that to declarative nix configuration files which you can find here! Everything runs on NixOS 26.11, with a few packages from `nixos-unstable`.
 
 ![](./dotfiles/screenshot.png)
 
@@ -17,21 +17,69 @@ This repository started off with my preexisting [dotfiles](https://github.com/nd
 | `ndo2`      | [Huawei Matebook X Pro]  |  [Intel i5 8250U]      | 16GB  | [Intel UHD 620]     | 💻️   | ❄️   | 🟩    |
 
 
+## 🧰 Software
+
+| | |
+| :-- | :-- |
+| Compositor | [Hyprland](https://hypr.land) (Lua config), started with [uwsm](https://github.com/Vladimir-csp/uwsm) on `ndo-gb` and `ndo4` |
+| Bar | [Waybar](https://github.com/Alexays/Waybar) |
+| Launcher | [Vicinae](https://github.com/vicinaehq/vicinae) |
+| Notifications | [SwayNotificationCenter](https://github.com/ErikReider/SwayNotificationCenter) |
+| Lock / idle | [hyprlock](https://github.com/hyprwm/hyprlock) / [hypridle](https://github.com/hyprwm/hypridle) |
+| Login | [greetd](https://git.sr.ht/~kennylevinsen/greetd) with [tuigreet](https://github.com/apognu/tuigreet) on `ndo-gb` and `ndo4` |
+| Terminal | [Ghostty](https://ghostty.org) and [tmux](https://github.com/tmux/tmux) |
+| Shell | zsh with [Starship](https://starship.rs), [Atuin](https://atuin.sh) and [zoxide](https://github.com/ajeetdsouza/zoxide) |
+| Editor | [Neovim](https://neovim.io) |
+| Secrets | [agenix](https://github.com/ryantm/agenix) |
+
 ## 📂 Directories
 
 - `flake.nix` - Entrypoint
 - `hosts/*` - Host specific configurations
 - `modules/home-manager` - User applications, configuration, and packages
 - `modules/nixos` - System-wide modules and configuration
+- `modules/nixos/profiles` - Settings shared between hosts
+  - `desktop.nix` - All hosts
+  - `workstation.nix` - `ndo-gb` and `ndo4`, includes `desktop.nix`
+  - `laptop.nix` - `ndo-gb` and `ndo2`
 - `packages` - Custom packages
+- `secrets` - Secrets encrypted with agenix
 - `dotfiles/*` - Various other files, not yet migrated to Nix, like `nvim`
+
+Not part of the main flake: `hosts/server`, a draft for my bare-metal server, and `nixos-vm-test`, a VM for testing netboot.
+
+## 🚀 Usage
+
+The configuration is expected to live in `/etc/nixos`.
+
+```bash
+# First time on a host, afterwards the hostname is picked up automatically
+sudo nixos-rebuild switch --flake /etc/nixos#ndo-gb
+
+# Build, show what changed and switch, alias for `nh os switch`
+nrebuild
+
+# Same, but ask before switching
+nrebuild --ask
+
+# Update all inputs, run in /etc/nixos
+nfu
+```
+
+Secrets are decrypted with `~/.ssh/id_ndo4`, so that key has to be in place before the first rebuild. To edit one:
+
+```bash
+cd /etc/nixos/secrets
+agenix -e nm-secrets.age -i ~/.ssh/id_ndo4
+```
 
 ## ☑️ Post Install
 
-- [ ] Copy over SSH Keys
+- [ ] Copy over SSH Keys (`id_ndo4` before the first rebuild)
 - [ ] Signin to 1Password
 - [ ] Signin to Browser Sync (Vivaldi / Mozilla)
 - [ ] Signin to Tailscale
+- [ ] Enroll fingerprints with `fprintd-enroll` (`ndo-gb`)
 
 ## 🧑‍🏫 Inspiration
 
