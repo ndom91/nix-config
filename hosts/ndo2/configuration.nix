@@ -1,37 +1,10 @@
-{ lib, inputs, stateVersion, unstablePkgs, config, pkgs, ... }:
-let
-  rose-pine-cursor = pkgs.callPackage ../../packages/rose-pine-cursor/default.nix { };
-  fira-sans-nerd-font = pkgs.callPackage ../../packages/fira-sans-nerd-font/default.nix { };
-in
+{ lib, config, pkgs, ... }:
 {
-  imports = with pkgs; [
+  imports = [
     ./hardware-configuration.nix
-    ../../modules/nixos/nixos.nix
-    ../../modules/nixos/fonts.nix
-    ../../modules/nixos/system-packages.nix
-    ../../modules/nixos/services/polkit-agent.nix
-    ../../modules/nixos/services/tailscale.nix
-    ../../modules/nixos/services/ssh.nix
-    ../../modules/home-manager/qt.nix
-    ../../modules/home-manager/languages/python.nix
-    ../../modules/home-manager/languages/node.nix
-    inputs.home-manager.nixosModules.default
-    inputs.nix-flatpak.nixosModules.nix-flatpak
+    ../../modules/nixos/profiles/desktop.nix
+    ../../modules/nixos/profiles/laptop.nix
   ];
-
-  nix = {
-    settings = {
-      substituters = [
-        "https://cache.nixos.org?priority=10"
-        "https://nix-community.cachix.org"
-      ];
-      trusted-public-keys = [
-        "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      ];
-      experimental-features = [ "nix-command" "flakes" ];
-    };
-  };
 
   age.secrets.wutangKey.file = ../../secrets/wutangKey.age;
   age.secrets.derpyKey.file = ../../secrets/derpyKey.age;
@@ -41,18 +14,6 @@ in
       enable = true;
       theme = "breeze";
     };
-    loader.systemd-boot = {
-      enable = true;
-      configurationLimit = 10;
-      netbootxyz.enable = true;
-    };
-    loader.efi.canTouchEfiVariables = true;
-
-    # make 3.5mm jack work
-    extraModprobeConfig = ''
-      options snd_hda_intel model=headset-mode
-    '';
-
     # Disable Nvidia GPU
     blacklistedKernelModules = [ "nouveau" "nvidia" "nvidia_drm" "nvidia_modeset" ];
   };
@@ -148,41 +109,11 @@ in
       "10.0.0.25" = [ "checkly.pi" "docker-pi" ];
       "172.18.1.110" = [ "www.iceportal.de" "iceportal.de" ];
     };
-
   };
 
-  services = {
-    displayManager = {
-      defaultSession = "hyprland";
-    };
-    envfs.enable = true;
-    libinput.touchpad = {
-      tappingButtonMap = "lrm";
-    };
-  };
-
-  # Hyprland swaynotificationcenter service
-  systemd.user.units.swaync.enable = true;
-
-  # rebuild-switch bug - https://github.com/NixOS/nixpkgs/issues/180175#issuecomment-1377224366
-  systemd.services.NetworkManager-wait-online.enable = false;
-
-  # SuspendEstimationSec defeaults to 1h;
-  # HibernateDelaySec defaults to 2h
-  # See: https://www.freedesktop.org/software/systemd/man/latest/systemd-sleep.conf.html#Description
-  systemd.sleep.settings.Sleep.AllowSuspendThenHibernate = "yes";
-
-  security = {
-    rtkit.enable = true;
-    polkit.enable = true;
-    pam.services.hyprlock = {
-      enableGnomeKeyring = true;
-    };
-    pki.certificateFiles = [
-      ./../../dotfiles/certs/puff.lan.crt
-      ./../../dotfiles/certs/nextdns.crt
-    ];
-  };
+  security.pki.certificateFiles = [
+    ../../dotfiles/certs/nextdns.crt
+  ];
 
   environment.variables = {
     # VAAPI and VDPAU config for accelerated video.
@@ -191,138 +122,37 @@ in
     LIBVA_DRIVER_NAME = "i965";
   };
 
-  hardware = {
-    enableAllFirmware = true;
-    acpilight.enable = true;
+  # Intel Hardware Acceleration
+  hardware.graphics.extraPackages = with pkgs; [
+    intel-media-driver # LIBVA_DRIVER_NAME=iHD
+    intel-compute-runtime # 8th gen +
+    intel-ocl # up to 7thgen
 
-    bluetooth.enable = true;
-    bluetooth.powerOnBoot = true;
+    # For 8th gen:
+    libva-vdpau-driver
+    libvdpau-va-gl
+  ];
 
-    # Intel Hardware Acceleration 
-    graphics = {
-      enable = true;
-      extraPackages = with pkgs; [
-        intel-media-driver # LIBVA_DRIVER_NAME=iHD
-        intel-compute-runtime # 8th gen +
-        intel-ocl # up to 7thgen
-
-        # For 8th gen:
-        libva-vdpau-driver
-        libvdpau-va-gl
-      ];
-    };
-
-    enableRedistributableFirmware = true;
-    cpu.intel.updateMicrocode = true;
-  };
-
-  users.users.ndo = {
-    isNormalUser = true;
-    description = "ndo";
-    extraGroups = [ "networkmanager" "wheel" "libvirt" "kvm" "video" ];
-  };
-
-  home-manager = {
-    extraSpecialArgs = { inherit rose-pine-cursor inputs unstablePkgs fira-sans-nerd-font stateVersion; };
-    useGlobalPkgs = true;
-    users = {
-      "ndo" = import ./home.nix;
-    };
-  };
+  home-manager.users.ndo = import ./home.nix;
 
   environment.systemPackages = with pkgs; [
     cpupower-gui
     powerstat
-    rose-pine-cursor
-    inputs.nixos-needtoreboot.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-  programs = {
-    hyprland = {
-      enable = true;
-      package = pkgs.hyprland;
-    };
-  };
-
-  # System Services
   services = {
-    resolved = {
-      enable = true;
-      settings.Resolve = {
-        Domains = [
-          "puff.lan"
-        ];
-        FallbackDNS = [
-          "1.1.1.1"
-          "1.0.0.1"
-        ];
-      };
-    };
-
-    gnome.gnome-keyring.enable = true;
-
-    fwupd.enable = true;
-    clamav = {
-      daemon.enable = true;
-      updater.enable = true;
-    };
-    pipewire = {
-      enable = true;
-      alsa.enable = true;
-      alsa.support32Bit = true;
-      pulse.enable = true;
-      wireplumber.enable = true;
-    };
-    avahi = {
-      enable = true;
-      nssmdns4 = true;
-      openFirewall = true;
-      settings.server.domain-name = "puff.lan";
-      settings.server.browse-domains = [
-        "local"
-        "puff.lan"
-      ];
-    };
-
-    printing.enable = true;
-    fstrim.enable = true;
-    smartd.enable = true;
-    irqbalance.enable = true;
-    blueman.enable = true;
-
-    # Laptop Specific
-    logind = {
-      settings.Login.HandleLidSwitch = "suspend-then-hibernate";
-    };
-    thermald.enable = true;
     upower.enable = true;
-
-    tlp = {
-      enable = true;
-      settings = {
-        CPU_BOOST_ON_BAT = 0;
-        CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
-        START_CHARGE_THRESH_BAT0 = 90;
-        STOP_CHARGE_THRESH_BAT0 = 95;
-        # Tell tlp to always run in battery mode
-        TLP_DEFAULT_MODE = "BAT";
-        TLP_PERSISTENT_DEFAULT = 1;
-      };
+    resolved.settings.Resolve.FallbackDNS = [ "1.1.1.1" "1.0.0.1" ];
+    avahi.settings.server = {
+      domain-name = "puff.lan";
+      browse-domains = [ "local" "puff.lan" ];
     };
-    flatpak = {
-      enable = true;
-      remotes = lib.mkOptionDefault [{
-        name = "flathub-beta";
-        location = "https://flathub.org/beta-repo/flathub-beta.flatpakrepo";
-      }];
-      packages = [
-        { appId = "org.gimp.GIMP"; origin = "flathub-beta"; } # Gimp 2.99
-      ];
+
+    tlp.settings = {
+      CPU_BOOST_ON_BAT = 0;
+      START_CHARGE_THRESH_BAT0 = 90;
+      # Always run in battery mode, see TLP_DEFAULT_MODE in laptop.nix
+      TLP_PERSISTENT_DEFAULT = 1;
     };
   };
-
-  powerManagement.enable = true;
-
-  system.stateVersion = stateVersion;
 }
-

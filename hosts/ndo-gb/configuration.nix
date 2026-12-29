@@ -1,45 +1,10 @@
-{ lib, inputs, stateVersion, unstablePkgs, config, pkgs, ... }:
-let
-  rose-pine-cursor = pkgs.callPackage ../../packages/rose-pine-cursor/default.nix { };
-  fira-sans-nerd-font = pkgs.callPackage ../../packages/fira-sans-nerd-font/default.nix { };
-in
+{ lib, config, pkgs, ... }:
 {
-  imports = with pkgs; [
+  imports = [
     ./hardware-configuration.nix
-    ../../modules/nixos/fonts.nix
-    ../../modules/nixos/nixos.nix
-    ../../modules/nixos/system-packages.nix
-    ../../modules/nixos/services/polkit-agent.nix
-    ../../modules/nixos/services/tailscale.nix
-    ../../modules/nixos/services/default.nix
-    ../../modules/nixos/services/ssh.nix
-    ../../modules/nixos/services/greetd.nix
-    ../../modules/home-manager/qt.nix
-    ../../modules/home-manager/languages/python.nix
-    ../../modules/home-manager/languages/node.nix
-    inputs.home-manager.nixosModules.default
-    inputs.nix-flatpak.nixosModules.nix-flatpak
+    ../../modules/nixos/profiles/workstation.nix
+    ../../modules/nixos/profiles/laptop.nix
   ];
-
-  nix = {
-    settings = {
-      substituters = [
-        "https://cache.nixos.org?priority=10"
-        "https://nix-community.cachix.org"
-      ];
-      trusted-public-keys = [
-        "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      ];
-      experimental-features = [ "nix-command" "flakes" ];
-    };
-  };
-
-  powerManagement.enable = true;
-
-  system = {
-    stateVersion = stateVersion;
-  };
 
   age.secrets.cbaseKey.file = ../../secrets/cbaseKey.age;
   age.secrets.derpyKey.file = ../../secrets/derpyKey.age;
@@ -49,27 +14,10 @@ in
     group = "root";
   };
 
-  ndom91 = {
-    thunar.enable = true;
-  };
-
   boot = {
     # Replaced by bootvine, both would compete for the LUKS prompt
     plymouth.enable = false;
     consoleLogLevel = 3;
-    loader.systemd-boot = {
-      enable = true;
-      configurationLimit = 10;
-      netbootxyz.enable = true;
-    };
-
-    loader.efi.canTouchEfiVariables = true;
-
-    # make 3.5mm jack work
-    extraModprobeConfig = ''
-      options snd_hda_intel model=headset-mode
-    '';
-
     # Support mounting NFS shares
     supportedFilesystems = [ "nfs" ];
   };
@@ -202,291 +150,58 @@ in
     };
   };
 
-  # rebuild-switch bug - https://github.com/NixOS/nixpkgs/issues/180175#issuecomment-1377224366
-  systemd.services.NetworkManager-wait-online.enable = false;
-
-  systemd.user.units.swaync.enable = true;
-
-  # SuspendEstimationSec defeaults to 1h;
-  # HibernateDelaySec defaults to 2h
-  # See: https://www.freedesktop.org/software/systemd/man/latest/systemd-sleep.conf.html#Description
   systemd.sleep.settings.Sleep = {
     AllowHibernation = "yes";
     SuspendEstimationSec = "30m";
     HibernateDelaySec = "1h";
-    AllowSuspendThenHibernate = "yes";
     # Currently on s2idle supported; see `cat /sys/power/mem_sleep`
   };
 
-  security = {
-    rtkit.enable = true;
-    polkit.enable = true;
-    pam.services.hyprlock = {
-      enableGnomeKeyring = true;
-      # allow wayland lockers to unlock the screen
-      text = "auth include login";
-    };
+  hardware.graphics.extraPackages = with pkgs; [
+    intel-media-driver
+    intel-compute-runtime
+  ];
 
-    pki.certificateFiles = [
-      ./../../dotfiles/certs/puff.lan.crt
-    ];
-  };
-
-  hardware = {
-    enableAllFirmware = true;
-    acpilight.enable = true;
-    keyboard.qmk.enable = true;
-    keyboard.zsa.enable = true;
-    flipperzero.enable = true;
-
-    bluetooth = {
-      enable = true;
-      powerOnBoot = true;
-      settings = {
-        General = {
-          Experimental = true;
-        };
-      };
-    };
-
-    graphics = {
-      enable = true;
-      extraPackages = with pkgs; [
-        intel-media-driver
-        intel-compute-runtime
-
-      ];
-    };
-
-    enableRedistributableFirmware = true;
-    cpu.intel.updateMicrocode = true;
-  };
-
-  users.users.ndo = {
-    isNormalUser = true;
-    description = "ndo";
-    extraGroups = [ "plugdev" "networkmanager" "wheel" "libvirt" "kvm" "video" "render" "dialout" "lxd" "incus-admin" "docker" ];
-  };
+  users.users.ndo.extraGroups = [ "docker" ];
 
   home-manager = {
-    extraSpecialArgs = { inherit rose-pine-cursor inputs unstablePkgs fira-sans-nerd-font stateVersion; };
-    useGlobalPkgs = true;
-    useUserPackages = true;
     backupFileExtension = "hm-backup";
-    users = {
-      "ndo" = import ./home.nix;
-    };
+    users.ndo = import ./home.nix;
   };
 
   environment.systemPackages = with pkgs; [
-    rose-pine-cursor
-    inputs.nixos-needtoreboot.packages.${pkgs.stdenv.hostPlatform.system}.default
-
     wirelesstools # iwconfig, iwlist, etc.
-    opensnitch # network activity monitor / firewall
-    opensnitch-ui
-    quickemu # Download preconfiged VM qemu configs and ISOs
-
-    # 3D Printing
-    orca-slicer
-
-    bottles # Wine Manager
+    orca-slicer # 3D Printing
     android-tools # adb
   ];
 
-  console = {
-    earlySetup = true;
-    colors = [
-      "000000"
-      "FC618D"
-      "7BD88F"
-      "FD9353"
-      "5AA0E6"
-      "948AE3"
-      "5AD4E6"
-      "F7F1FF"
-      "99979B"
-      "FB376F"
-      "4ECA69"
-      "FD721C"
-      "2180DE"
-      "7C6FDC"
-      "37CBE1"
-      "FFFFFF"
-    ];
-  };
+  programs.kdeconnect.enable = false; # TODO: Wasn't connecting to ndo-op9
 
-  xdg.portal = {
-    enable = true;
-    xdgOpenUsePortal = true;
-    config = {
-      common.default = [ "gtk" ];
-      hyprland.default = [ "gtk" "hyprland" ];
-    };
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-gtk
-      pkgs.xdg-desktop-portal-hyprland
-    ];
-  };
-
-  programs = {
-    hyprland = {
-      enable = true;
-      withUWSM = true;
-      package = pkgs.hyprland;
-      portalPackage = pkgs.xdg-desktop-portal-hyprland;
-    };
-
-    kdeconnect.enable = false; # TODO: Wasn't connecting to ndo-op9
-  };
-
-  # System Services
   services = {
     bootvine.enable = true;
-
-    displayManager = {
-      defaultSession = "hyprland";
-    };
-    envfs.enable = true;
-    libinput.touchpad = {
-      tappingButtonMap = "lrm";
-    };
-
-    dbus.implementation = "broker";
-    dbus.packages = with pkgs; [
-      gcr_3
-      gnome-settings-daemon
-    ];
-
-    gnome.gnome-keyring.enable = true;
-
-    opensnitch.enable = true;
-    picosnitch.enable = false;
-
-    protonvpn = {
-      enable = true;
-      autostart = false;
-      interface = {
-        ip = "10.2.0.2/32";
-        privateKeyFile = config.age.secrets.pvpn_mx.path;
-      };
-      endpoint = {
-        # ip = "77.247.178.58"; # UK
-        # publicKey = "Zee6nAIrhwMYEHBolukyS/ir3FK76KRf0OE8FGtKUnI="; # UK
-        ip = "138.199.50.107"; # MX
-        publicKey = "tHwmpVZsh4yfoA9/vWbacF6cWcXUKE9wuDP5bz66oh8="; # MX
-      };
-    };
-
-    resolved = {
-      enable = true;
-      settings.Resolve = {
-        LLMNR = "false";
-        Domains = [
-          "puff.lan"
-        ];
-        FallbackDNS = [ ];
-        # [] = none
-        # null = upstream defauls
-      };
-    };
-
-    fwupd.enable = true;
-    clamav = {
-      daemon.enable = true;
-      updater.enable = true;
-    };
-    pipewire = {
-      enable = true;
-      alsa.enable = true;
-      alsa.support32Bit = true;
-      pulse.enable = true;
-      wireplumber.enable = true;
-    };
-    avahi = {
-      enable = true;
-      nssmdns4 = true;
-      openFirewall = true;
-      settings.server.browse-domains = [
-        "puff.lan"
-      ];
-    };
-
     fprintd.enable = true;
-    printing.enable = true;
-    fstrim.enable = true;
-    smartd.enable = true;
-    irqbalance.enable = true;
-    blueman.enable = true;
+    protonvpn.interface.privateKeyFile = config.age.secrets.pvpn_mx.path;
+    resolved.settings.Resolve.LLMNR = "false";
+    avahi.settings.server.browse-domains = [ "puff.lan" ];
 
-    # Laptop Specific
-    logind = {
-      settings.Login.HandleLidSwitch = "suspend-then-hibernate";
-    };
-    thermald.enable = true;
+    tlp.settings = {
+      # https://discourse.nixos.org/t/nixos-power-management-help-usb-doesnt-work/9933/2
+      # sudo tlp-stat to see current and possbile values
+      START_CHARGE_THRESH_BAT0 = 80;
 
-    tlp = {
-      enable = true;
-      settings = {
-        # https://discourse.nixos.org/t/nixos-power-management-help-usb-doesnt-work/9933/2
-        # sudo tlp-stat to see current and possbile values
+      PLATFORM_PROFILE_ON_AC = "balanced";
+      PLATFORM_PROFILE_ON_BAT = "low-power";
+      CPU_ENERGY_PERF_POLICY_ON_AC = "balance_performance";
+      CPU_ENERGY_PERF_POLICY_ON_BAT = "balance_power";
+      CPU_HWP_DYN_BOOST_ON_AC = 1;
+      CPU_HWP_DYN_BOOST_ON_BAT = 0;
 
-        CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
-        START_CHARGE_THRESH_BAT0 = 80;
-        STOP_CHARGE_THRESH_BAT0 = 95;
-        TLP_DEFAULT_MODE = "BAT";
-
-        PLATFORM_PROFILE_ON_AC = "balanced";
-        PLATFORM_PROFILE_ON_BAT = "low-power";
-        CPU_ENERGY_PERF_POLICY_ON_AC = "balance_performance";
-        CPU_ENERGY_PERF_POLICY_ON_BAT = "balance_power";
-        CPU_HWP_DYN_BOOST_ON_AC = 1;
-        CPU_HWP_DYN_BOOST_ON_BAT = 0;
-
-        # Don't autosuspend USB devices (Dell Monitor -> Input Devices)
-        USB_AUTOSUSPEND = 0;
-        USB_DENYLIST = "3434:0820 046d:c548"; # Keychron Q2 Max + Logitech Bolt Receiver
-      };
-    };
-    flatpak = {
-      enable = true;
-      remotes = lib.mkOptionDefault [
-        {
-          name = "flathub-beta";
-          location = "https://flathub.org/beta-repo/flathub-beta.flatpakrepo";
-        }
-        {
-          name = "flathub";
-          location = "https://dl.flathub.org/repo/flathub.flatpakrepo";
-        }
-      ];
-      packages = [
-        { appId = "org.gimp.GIMP"; origin = "flathub-beta"; } # Gimp 2.99
-        { appId = "io.gitlab.azymohliad.WatchMate"; origin = "flathub"; }
-        { appId = "com.github.tchx84.Flatseal"; origin = "flathub"; }
-      ];
-      overrides = {
-        global = {
-          # Force Wayland by default
-          Context.sockets = [ "wayland" "!x11" "!fallback-x11" ];
-
-          Environment = {
-            # Fix un-themed cursor in some Wayland apps
-            XCURSOR_PATH = "/run/host/user-share/icons:/run/host/share/icons";
-
-            # Force correct theme for some GTK apps
-            GTK_THEME = "Adwaita:dark";
-          };
-        };
-      };
+      # Don't autosuspend USB devices (Dell Monitor -> Input Devices)
+      USB_AUTOSUSPEND = 0;
+      USB_DENYLIST = "3434:0820 046d:c548"; # Keychron Q2 Max + Logitech Bolt Receiver
     };
   };
 
-  # Ensure network is online before starting these services
-  systemd.services.clamav-freshclam = {
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-  };
   # Wi-Fi can come up long after boot, so wait for working DNS. Started by a
   # timer rather than default.target to keep that wait out of the boot itself.
   systemd.services.flatpak-managed-install = {

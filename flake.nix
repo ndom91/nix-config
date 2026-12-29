@@ -39,46 +39,30 @@
         };
         localSystem = { inherit system; };
       };
+
+      mkHost = hostName: extraModules: nixpkgs.lib.nixosSystem {
+        specialArgs = {
+          inherit inputs unstablePkgs stateVersion;
+        };
+        modules = [
+          ./hosts/${hostName}/configuration.nix
+          inputs.nix-index-database.nixosModules.nix-index
+          inputs.agenix.nixosModules.default
+          inputs.catppuccin.nixosModules.catppuccin
+        ] ++ extraModules;
+      };
     in
     {
       formatter.${system} = pkgs.nixpkgs-fmt;
       nixosConfigurations = {
-        ndo4 = nixpkgs.lib.nixosSystem {
-          specialArgs = {
-            inherit inputs unstablePkgs stateVersion;
-          };
-          modules = [
-            ./hosts/ndo4/configuration.nix
-            ./packages/protonvpn-wg-quick/default.nix
-            inputs.nix-index-database.nixosModules.nix-index
-            inputs.agenix.nixosModules.default
-            inputs.catppuccin.nixosModules.catppuccin
-          ];
-        };
-        ndo-gb = nixpkgs.lib.nixosSystem {
-          specialArgs = {
-            inherit inputs unstablePkgs stateVersion;
-          };
-          modules = [
-            ./hosts/ndo-gb/configuration.nix
-            ./packages/protonvpn-wg-quick/default.nix
-            inputs.nix-index-database.nixosModules.nix-index
-            inputs.agenix.nixosModules.default
-            inputs.catppuccin.nixosModules.catppuccin
-            inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-12th-gen
-          ];
-        };
-        ndo2 = nixpkgs.lib.nixosSystem {
-          specialArgs = {
-            inherit inputs unstablePkgs stateVersion;
-          };
-          modules = [
-            ./hosts/ndo2/configuration.nix
-            inputs.nix-index-database.nixosModules.nix-index
-            inputs.agenix.nixosModules.default
-            inputs.catppuccin.nixosModules.catppuccin
-          ];
-        };
+        ndo-gb = mkHost "ndo-gb" [
+          ./packages/protonvpn-wg-quick/default.nix
+          inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-12th-gen
+        ];
+        ndo2 = mkHost "ndo2" [ ];
+        ndo4 = mkHost "ndo4" [
+          ./packages/protonvpn-wg-quick/default.nix
+        ];
       };
     };
 }

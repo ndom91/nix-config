@@ -1,27 +1,6 @@
-{ fira-sans-nerd-font, rose-pine-cursor, lib, inputs, config, pkgs, stateVersion, unstablePkgs, ... }:
 {
-  imports = with rose-pine-cursor inputs pkgs unstablePkgs; [
-    inputs.catppuccin.homeModules.catppuccin
-    inputs.nix-colors.homeManagerModules.default
-    ../../modules/home-manager
-  ];
+  imports = [ ../../modules/home-manager/profile.nix ];
 
-  home = {
-    username = "ndo";
-    homeDirectory = "/home/ndo";
-    stateVersion = stateVersion;
-    packages = [
-      inputs.home-manager.packages.x86_64-linux.home-manager # home-manager binary
-      fira-sans-nerd-font
-    ];
-  };
-
-  systemd.user.startServices = "sd-switch";
-
-  # Themes - https://github.com/tinted-theming/base16-schemes
-  colorScheme = inputs.nix-colors.colorSchemes.rose-pine;
-
-  # ndo2 overrides
   wayland.windowManager.hyprland.extraConfig = ''
     hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto-left", scale = 1.6 })
     hl.monitor({ output = "DP-2", mode = "preferred", position = "auto", scale = 1 })
@@ -48,6 +27,4 @@
   services = {
     network-manager-applet.enable = true;
   };
-
-  programs.home-manager.enable = true;
 }

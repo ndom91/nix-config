@@ -1,61 +1,15 @@
-{ lib, inputs, stateVersion, unstablePkgs, config, pkgs, ... }:
-let
-  rose-pine-cursor = pkgs.callPackage ../../packages/rose-pine-cursor/default.nix { };
-  fira-sans-nerd-font = pkgs.callPackage ../../packages/fira-sans-nerd-font/default.nix { };
-in
+{ config, pkgs, ... }:
 {
-  imports = with pkgs; [
+  imports = [
     ./hardware-configuration.nix
-    ../../modules/nixos/fonts.nix
-    ../../modules/nixos/nixos.nix
-    ../../modules/nixos/system-packages.nix
-    ../../modules/nixos/services/polkit-agent.nix
+    ../../modules/nixos/profiles/workstation.nix
     ../../modules/nixos/services/nginx.nix
-    ../../modules/nixos/services/default.nix
-    ../../modules/nixos/services/tailscale.nix
-    ../../modules/nixos/services/ssh.nix
-    ../../modules/nixos/services/greetd.nix
     ../../modules/nixos/services/v4l2loopback.nix
-    ../../modules/home-manager/qt.nix
-    ../../modules/home-manager/languages/python.nix
-    ../../modules/home-manager/languages/node.nix
-    inputs.home-manager.nixosModules.default
-    inputs.nix-flatpak.nixosModules.nix-flatpak
   ];
 
-  nix = {
-    settings = {
-      substituters = [
-        "https://cache.nixos.org?priority=10"
-        "https://nix-community.cachix.org"
-      ];
-      trusted-public-keys = [
-        "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      ];
-      experimental-features = [ "nix-command" "flakes" ];
-    };
-  };
-
-  system.stateVersion = stateVersion;
-
-  ndom91 = {
-    thunar.enable = true;
-  };
-
-  boot = {
-    plymouth = {
-      enable = true;
-      theme = "breeze";
-    };
-    loader.systemd-boot = {
-      enable = true;
-      configurationLimit = 10;
-      netbootxyz.enable = true;
-    };
-
-    loader.efi.canTouchEfiVariables = true;
-
+  boot.plymouth = {
+    enable = true;
+    theme = "breeze";
   };
 
   # Networking
@@ -75,9 +29,6 @@ in
       "time.puff.lan"
     ];
   };
-
-  # rebuild-switch bug - https://github.com/NixOS/nixpkgs/issues/180175#issuecomment-1377224366
-  systemd.services.NetworkManager-wait-online.enable = false;
 
   systemd.network = {
     enable = true;
@@ -108,207 +59,31 @@ in
     };
   };
 
-  # Hyprland swaynotificationcenter service
-  systemd.user.units.swaync.enable = true;
-  systemd.services."flatpak-managed-install" = {
-    serviceConfig = {
-      ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
-    };
+  systemd.services.flatpak-managed-install = {
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    serviceConfig.ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
   };
 
-  # SuspendEstimationSec defeaults to 1h;
-  # HibernateDelaySec defaults to 2h
-  # See: https://www.freedesktop.org/software/systemd/man/latest/systemd-sleep.conf.html#Description
-  systemd.sleep.settings.Sleep = {
-    AllowSuspendThenHibernate = "yes";
-    SuspendState = "mem";
-  };
-
-  security = {
-    rtkit.enable = true;
-    polkit.enable = true;
-    pam.services.hyprlock = {
-      enableGnomeKeyring = true;
-      # allow wayland lockers to unlock the screen
-      text = "auth include login";
-    };
-    pki.certificateFiles = [
-      ./../../dotfiles/certs/puff.lan.crt
-    ];
-  };
+  systemd.sleep.settings.Sleep.SuspendState = "mem";
 
   hardware = {
-    enableAllFirmware = true;
-    keyboard.qmk.enable = true;
-    keyboard.zsa.enable = true;
-    flipperzero.enable = true;
-
-    bluetooth = {
-      enable = true;
-      powerOnBoot = true;
-      settings = {
-        General = {
-          Experimental = true;
-        };
-      };
-    };
-
-    amdgpu = { opencl.enable = true; }; # ROCM Support
-
-    graphics = {
-      enable = true;
-    };
-
-    enableRedistributableFirmware = true;
+    amdgpu.opencl.enable = true; # ROCM Support
     cpu.amd.updateMicrocode = true;
   };
 
-  users.users.ndo = {
-    isNormalUser = true;
-    description = "ndo";
-    extraGroups = [ "networkmanager" "wheel" "libvirt" "kvm" "video" "render" "dialout" "plugdev" "lxd" "incus-admin" ];
-  };
-
-  home-manager = {
-    extraSpecialArgs = { inherit rose-pine-cursor inputs unstablePkgs fira-sans-nerd-font stateVersion; };
-    useGlobalPkgs = true;
-    useUserPackages = true;
-    users = {
-      "ndo" = import ./home.nix;
-    };
-  };
+  home-manager.users.ndo = import ./home.nix;
 
   environment.systemPackages = with pkgs; [
     nvtopPackages.amd # AMD GPU Top
     amdgpu_top # AMD GPU Top
-    rose-pine-cursor # Hyprcursor rose-pine theme
-    logitech-udev-rules # Solaar
     lact # AMDGPU Controller
-    inputs.nixos-needtoreboot.packages.${pkgs.stdenv.hostPlatform.system}.default
-
-    opensnitch
-    opensnitch-ui
-
-    quickemu # Download preconfiged VM qemu configs and ISOs
-
-    bottles # Wine Manager
+    logitech-udev-rules # Solaar
   ];
 
-  console = {
-    earlySetup = true;
-    colors = [
-      "000000"
-      "FC618D"
-      "7BD88F"
-      "FD9353"
-      "5AA0E6"
-      "948AE3"
-      "5AD4E6"
-      "F7F1FF"
-      "99979B"
-      "FB376F"
-      "4ECA69"
-      "FD721C"
-      "2180DE"
-      "7C6FDC"
-      "37CBE1"
-      "FFFFFF"
-    ];
-  };
-
-  xdg.portal = {
-    enable = true;
-    xdgOpenUsePortal = true;
-    config = {
-      common.default = [ "gtk" ];
-      hyprland.default = [ "gtk" "hyprland" ];
-    };
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-gtk
-      pkgs.xdg-desktop-portal-hyprland
-    ];
-  };
-
-  programs = {
-    hyprland = {
-      enable = true;
-      withUWSM = true;
-      package = pkgs.hyprland;
-      portalPackage = pkgs.xdg-desktop-portal-hyprland;
-    };
-  };
-
-  # System Services
   services = {
-    displayManager = {
-      defaultSession = "hyprland";
-    };
-    envfs.enable = true;
-    dbus.implementation = "broker";
-    dbus.packages = with pkgs; [
-      gcr_3
-      gnome-settings-daemon
-    ];
-
-    gnome.gnome-keyring.enable = true;
-
-    opensnitch.enable = true;
-    picosnitch.enable = false;
-
-    protonvpn = {
-      enable = true;
-      autostart = false;
-      interface = {
-        ip = "10.2.0.2/32";
-        privateKeyFile = config.age.secrets.pvpn_uk.path;
-      };
-      endpoint = {
-        # ip = "77.247.178.58"; # UK
-        # publicKey = "Zee6nAIrhwMYEHBolukyS/ir3FK76KRf0OE8FGtKUnI="; # UK
-        ip = "138.199.50.107"; # MX
-        publicKey = "tHwmpVZsh4yfoA9/vWbacF6cWcXUKE9wuDP5bz66oh8="; # MX
-      };
-    };
-
-    resolved = {
-      enable = true;
-      settings.Resolve = {
-        Domains = [
-          "puff.lan"
-        ];
-        FallbackDNS = [ ];
-        # [] = none
-        # null = upstream defauls
-      };
-    };
-
-    fwupd.enable = true;
-    clamav = {
-      daemon.enable = true;
-      updater.enable = true;
-    };
-    pipewire = {
-      enable = true;
-      pulse.enable = true;
-      wireplumber.enable = true;
-      wireplumber.extraConfig = {
-        "monitor.bluez.properties" = {
-          "bluez5.enable-sbc-xq" = true;
-          "bluez5.enable-msbc" = true;
-          "bluez5.enable-hw-volume" = true;
-          "bluez5.roles" = [ "hsp_hs" "hsp_ag" "hfp_hf" "hfp_ag" ];
-        };
-      };
-    };
-    avahi = {
-      enable = true;
-      settings.server.browse-domains = [
-        "local"
-        "puff.lan"
-      ];
-      nssmdns4 = true;
-      openFirewall = true;
-    };
+    protonvpn.interface.privateKeyFile = config.age.secrets.pvpn_uk.path;
+    avahi.settings.server.browse-domains = [ "local" "puff.lan" ];
 
     # My Elan reader still not supported
     fprintd = {
@@ -318,54 +93,14 @@ in
         driver = pkgs.libfprint-2-tod1-elan;
       };
     };
-    printing.enable = true;
-    fstrim.enable = true;
-    smartd.enable = true;
-    irqbalance.enable = true;
-    blueman.enable = true;
 
-    flatpak = {
-      enable = true;
-      remotes = lib.mkOptionDefault [
-        {
-          name = "flathub-beta";
-          location = "https://flathub.org/beta-repo/flathub-beta.flatpakrepo";
-        }
-        {
-          name = "flathub";
-          location = "https://dl.flathub.org/repo/flathub.flatpakrepo";
-        }
-      ];
-      packages = [
-        { appId = "org.gimp.GIMP"; origin = "flathub-beta"; } # Gimp 2.99
-        { appId = "io.gitlab.azymohliad.WatchMate"; origin = "flathub"; }
-        { appId = "com.github.tchx84.Flatseal"; origin = "flathub"; }
-      ];
-      overrides = {
-        global = {
-          # Force Wayland by default
-          Context.sockets = [ "wayland" "!x11" "!fallback-x11" ];
-
-          Environment = {
-            # Fix un-themed cursor in some Wayland apps
-            XCURSOR_PATH = "/run/host/user-share/icons:/run/host/share/icons";
-
-            # Force correct theme for some GTK apps
-            GTK_THEME = "Adwaita:dark";
-          };
-        };
+    pipewire.wireplumber.extraConfig = {
+      "monitor.bluez.properties" = {
+        "bluez5.enable-sbc-xq" = true;
+        "bluez5.enable-msbc" = true;
+        "bluez5.enable-hw-volume" = true;
+        "bluez5.roles" = [ "hsp_hs" "hsp_ag" "hfp_hf" "hfp_ag" ];
       };
     };
   };
-
-  # Ensure network is online before starting these services
-  systemd.services.clamav-freshclam = {
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-  };
-  systemd.services.flatpak-managed-install = {
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-  };
-
 }
