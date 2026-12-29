@@ -8,7 +8,7 @@
   home.shellAliases = {
     # nix
     nclean = "sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +3";
-    nrebuild = "sudo nixos-rebuild switch --flake /etc/nixos#$(hostname)";
+    nrebuild = "nh os switch"; # Build tree + package diff, add --ask to confirm before switching
     nswitch = "nh os switch";
     ndiff = "nix store diff-closures $(ls -d  /nix/var/nix/profiles/* | tail -2 | awk '{ print $1 }')";
     nhistory = "nix profile diff-closures --profile /nix/var/nix/profiles/system";
