@@ -128,10 +128,10 @@ in
   # SuspendEstimationSec defeaults to 1h;
   # HibernateDelaySec defaults to 2h
   # See: https://www.freedesktop.org/software/systemd/man/latest/systemd-sleep.conf.html#Description
-  systemd.sleep.extraConfig = ''
-    AllowSuspendThenHibernate=yes
-    SuspendState=mem
-  '';
+  systemd.sleep.settings.Sleep = {
+    AllowSuspendThenHibernate = "yes";
+    SuspendState = "mem";
+  };
 
   security = {
     rtkit.enable = true;
@@ -267,7 +267,7 @@ in
     envfs.enable = true;
     dbus.implementation = "broker";
     dbus.packages = with pkgs; [
-      gcr
+      gcr_3
       gnome-settings-daemon
     ];
 

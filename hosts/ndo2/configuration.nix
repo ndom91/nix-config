@@ -217,9 +217,7 @@ in
   # SuspendEstimationSec defeaults to 1h;
   # HibernateDelaySec defaults to 2h
   # See: https://www.freedesktop.org/software/systemd/man/latest/systemd-sleep.conf.html#Description
-  systemd.sleep.extraConfig = ''
-    AllowSuspendThenHibernate=yes
-  '';
+  systemd.sleep.settings.Sleep.AllowSuspendThenHibernate = "yes";
 
   security = {
     rtkit.enable = true;
@@ -251,14 +249,14 @@ in
     # Intel Hardware Acceleration 
     graphics = {
       enable = true;
-      extraPackages = with unstablePkgs; [
+      extraPackages = with pkgs; [
         intel-media-driver # LIBVA_DRIVER_NAME=iHD
         intel-compute-runtime # 8th gen +
         intel-ocl # up to 7thgen
 
         # For 8th gen:
         # vaapiIntel # LIBVA_DRIVER_NAME=i965 (older but works better for Firefox/Chromium)
-        vaapiVdpau
+        libva-vdpau-driver
         libvdpau-va-gl
       ];
     };
@@ -308,8 +306,6 @@ in
       enable = true;
       package = pkgs.hyprland;
     };
-
-    light.enable = true;
   };
 
   # System Services
