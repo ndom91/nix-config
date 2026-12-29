@@ -5,7 +5,16 @@ return {
   build = ":TSUpdate",
   config = function()
     require("nvim-treesitter").setup()
-    require("nvim-treesitter").install({ "markdown", "markdown_inline" })
+    -- nix, plus bash since it's often embedded in Nix strings (Lua ships with Neovim)
+    require("nvim-treesitter").install({ "markdown", "markdown_inline", "nix", "bash" })
+
+    -- The main branch doesn't enable highlighting by itself
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),
+      callback = function(ev)
+        pcall(vim.treesitter.start, ev.buf) -- no-op for languages without a parser
+      end,
+    })
   end,
   dependencies = {
     "IndianBoy42/tree-sitter-just", -- Just file syntax highlighting
