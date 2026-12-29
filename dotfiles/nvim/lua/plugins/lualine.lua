@@ -3,32 +3,7 @@ return {
   enabled = true,
   dependencies = {
     "nvim-tree/nvim-web-devicons",
-    "AndreM222/copilot-lualine",
-    {
-      "b0o/incline.nvim",
-      opts = {
-        window = {
-          padding = 0,
-          margin = { horizontal = 0 },
-        },
-        render = function(props)
-          local filename = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(props.buf), ":t")
-          local ft_icon, ft_color = require("nvim-web-devicons").get_icon_color(filename)
-          local modified = vim.bo[props.buf].modified
-          local buffer = {
-            ft_icon
-                and { " ", ft_icon, "  ", guibg = ft_color, guifg = require("incline.helpers").contrast_color(ft_color) }
-              or "",
-            " ",
-            { filename, gui = modified and "bold,italic" or "bold" },
-            " ",
-            guibg = "#44406e",
-          }
-          return buffer
-        end,
-      },
-      event = "VeryLazy",
-    },
+    -- "AndreM222/copilot-lualine", -- disabled
   },
   config = function()
     local function show_macro_recording()
@@ -55,23 +30,16 @@ return {
         -- still show a recording occuring because `vim.fn.reg_recording` hasn't emptied yet.
         -- So what we need to do is wait a tiny amount of time (in this instance 50 ms) to
         -- ensure `vim.fn.reg_recording` is purged before asking lualine to refresh.
-        local timer = vim.loop.new_timer()
-        timer:start(
-          50,
-          0,
-          vim.schedule_wrap(
-            function()
-              require("lualine").refresh({
-                place = { "statusline" },
-              })
-            end
-          )
-        )
+        vim.defer_fn(function()
+          require("lualine").refresh({
+            place = { "statusline" },
+          })
+        end, 50)
       end,
     })
     require("lualine").setup({
       options = {
-        theme = "catppuccin",
+        theme = "catppuccin-mocha",
         globalstatus = true,
         -- Old
         -- component_separators = { left = "", right = "" },
@@ -131,21 +99,29 @@ return {
           {
             function()
               local clients = vim.lsp.get_clients({ bufnr = 0 })
-              if #clients == 0 then return " " .. #clients end
-              return "  " .. table.concat(vim.tbl_map(function(client) return client.name end, clients), ", ")
+              if #clients == 0 then
+                return " " .. #clients
+              end
+              return "  "
+                .. table.concat(
+                  vim.tbl_map(function(client)
+                    return client.name
+                  end, clients),
+                  ", "
+                )
             end,
           },
         },
         lualine_y = {
           -- "progress",
-          {
-            "copilot",
-            show_colors = true,
-            padding = 2,
-            symbols = {
-              spinners = require("copilot-lualine.spinners").dots,
-            },
-          },
+          -- {
+          --   "copilot",
+          --   show_colors = true,
+          --   padding = 2,
+          --   symbols = {
+          --     spinners = require("copilot-lualine.spinners").dots,
+          --   },
+          -- },
           {
             "diagnostics",
             padding = 0,

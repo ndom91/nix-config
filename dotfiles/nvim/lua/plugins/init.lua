@@ -1,21 +1,6 @@
 return {
   "nvim-tree/nvim-web-devicons",
-  "nvim-lua/plenary.nvim",
-  "nvim-lua/popup.nvim",
 
-  -- lsp function signature help on wildmenu
-  {
-    "ray-x/lsp_signature.nvim",
-    enabled = true,
-    opts = {
-      hint_enable = true,
-      hint_inline = function()
-        return false
-      end,
-      floating_window = false,
-      bind = true,
-    },
-  },
   {
     -- LSP status notifications bottom right
     "j-hui/fidget.nvim",
@@ -36,62 +21,16 @@ return {
       },
     },
   },
-  {
-    "folke/trouble.nvim",
-    enabled = false,
-    config = true,
-    dependencies = { "nvim-tree/nvim-web-devicons" },
-    keys = {
-      {
-        "<leader>tr",
-        function()
-          require("trouble").toggle()
-        end,
-        desc = "[T]oggle [T]rouble",
-      },
-      {
-        "<leader>trw",
-        function()
-          require("trouble").toggle("workspace_diagnostics")
-        end,
-        desc = "[Tr]ouble [W]orkspace",
-      },
-      {
-        "<leader>trd",
-        function()
-          require("trouble").toggle("lsp_type_definitions")
-        end,
-        desc = "[Tr]ouble Type [D]efinitions",
-      },
-      {
-        "<leader>trr",
-        function()
-          require("trouble").toggle("lsp_references")
-        end,
-        desc = "[Tr]ouble [R]eferences",
-      },
-    },
-  },
-  -- tailwind token colorizer
-  {
-    "mrshmllow/document-color.nvim",
-    enabled = false,
-    keys = {
-      { "<leader>tdc", "require('document-color').buf_toggle()", desc = "[T]oggle [D]ocument [C]olor" },
-    },
-    config = function()
-      local docColors = require("document-color")
-      docColors.setup({ mode = "background" })
-      docColors.buf_attach()
-    end,
-  },
   -- lua based copilot replacement
   {
     "zbirenbaum/copilot.lua",
-    enabled = true,
+    enabled = false,
     event = "VeryLazy",
     cmd = "Copilot",
     build = ":Copilot auth",
+    dependencies = {
+      "copilotlsp-nvim/copilot-lsp",
+    },
     opts = {
       suggestion = { enabled = false },
       panel = { enabled = false },
@@ -154,90 +93,6 @@ return {
     },
   },
   {
-    -- Highlight CSS and other color codes in their color
-    "NvChad/nvim-colorizer.lua",
-    opts = {
-      filetypes = { "*" },
-      user_default_options = {
-        names = false,
-        RRGGBBAA = true,
-        css = true,
-        tailwind = true,
-        mode = "background",
-      },
-    },
-  },
-  {
-    -- Startup dashboard
-    "nvimdev/dashboard-nvim",
-    event = "VimEnter",
-    enabled = true,
-    dependencies = { "nvim-tree/nvim-web-devicons" },
-    opts = {
-      theme = "hyper",
-      config = {
-        week_header = { enable = true },
-        packages = { enable = true },
-        project = {
-          enable = false,
-          limit = 8,
-          icon = " ",
-          label = "",
-          action = function(path)
-            vim.cmd("Telescope find_files cwd=" .. path)
-          end,
-        },
-        mru = { limit = 10, label = "Most Recent", cwd_only = true },
-        shortcut = {
-          {
-            desc = " Update",
-            group = "@property",
-            action = "Lazy update",
-            key = "u",
-          },
-          {
-            icon = " ",
-            icon_hl = "@variable",
-            desc = "Files",
-            group = "Label",
-            action = function(path)
-              vim.cmd("Telescope find_files cwd=" .. path)
-            end,
-            key = "f",
-          },
-          {
-            desc = " dotfiles",
-            group = "Number",
-            action = "Telescope dotfiles",
-            key = "d",
-          },
-        },
-      },
-    },
-  },
-  {
-    -- Nice notification alert component
-    "rcarriga/nvim-notify",
-    lazy = false,
-    enabled = true,
-    config = function()
-      local notify = require("notify")
-      notify.setup({
-        merge_duplicates = true,
-        render = "wrapped-compact",
-        background_colour = "#191724",
-        -- icons = {
-        --   ERROR = '',
-        --   WARN = '',
-        --   INFO = '',
-        --   DEBUG = '',
-        --   TRACE = '✎',
-        -- },
-      })
-      vim.notify = notify
-    end,
-  },
-  {
     -- Better multi-key navigation i.e. vimium style
     "folke/which-key.nvim",
     enabled = true,
@@ -248,73 +103,10 @@ return {
     end,
   },
   {
-    "folke/flash.nvim",
-    event = "VeryLazy",
-    enabled = false,
-    opts = {},
-    keys = {
-      {
-        "fj",
-        function()
-          require("flash").jump()
-        end,
-        { "n", "x", "o" },
-        desc = "[F]lash [J]ump",
-      },
-      {
-        "ft",
-        mode = { "n", "x", "o" },
-        function()
-          require("flash").treesitter()
-        end,
-        desc = "[F]lash [T]reesitter",
-      },
-      -- {
-      --   "r",
-      --   function()
-      --     require("flash").remote()
-      --   end,
-      --   "o",
-      --   desc = "Remote Flash",
-      -- },
-      -- {
-      --   "R",
-      --   function()
-      --     require("flash").treesitter_search()
-      --   end,
-      --   { "o", "x" },
-      --   desc = "Flash Treesitter Search",
-      -- },
-      {
-        "<c-s>",
-        function()
-          require("flash").toggle()
-        end,
-        { "c" },
-        desc = "Flash Toggle",
-      },
-    },
-  },
-  {
     "kylechui/nvim-surround",
     version = "*", -- Use for stability; omit to use `main` branch for the latest features
     event = "VeryLazy",
     opts = {},
-  },
-  {
-    "kdheepak/lazygit.nvim",
-    keys = {
-      { "<leader>lg", "<cmd>LazyGit<CR>", desc = "[L]azy [G]it", noremap = true, silent = true },
-    },
-    -- optional for floating window border decoration
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-    },
-  },
-  {
-    -- Screenshots of code
-    "segeljakt/vim-silicon",
-    enabled = false,
   },
   {
     "ndom91/freeze.nvim",
@@ -334,6 +126,7 @@ return {
   },
   {
     "MeanderingProgrammer/render-markdown.nvim",
+    enabled = false,
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
     opts = {},
   },
@@ -341,17 +134,6 @@ return {
   {
     -- Automatically detect and set buffer settings like tabstop and shiftwidth
     "tpope/vim-sleuth",
-  },
-  {
-    -- Whitespace highlighting
-    "lukas-reineke/indent-blankline.nvim",
-    main = "ibl",
-    ---@module "ibl"
-    ---@type ibl.config
-    opts = {
-      scope = { enabled = false },
-      exclude = { filetypes = { "help", "dashboard" } },
-    },
   },
   -- {
   --   "notes-nvim",

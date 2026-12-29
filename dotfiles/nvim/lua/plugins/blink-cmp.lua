@@ -3,8 +3,7 @@ return {
   lazy = false, -- lazy loading handled internally
 
   dependencies = {
-    "giuxtaposition/blink-cmp-copilot", -- Blink Copilot Source
-    "Kaiser-Yang/blink-cmp-avante", -- Blink Avante Source
+    -- "giuxtaposition/blink-cmp-copilot", -- Blink Copilot Source (disabled)
     -- "L3MON4D3/LuaSnip", -- Snippets Engine
     -- "rafamadriz/friendly-snippets", -- Snippets
     -- "onsails/lspkind-nvim", -- Icons
@@ -58,20 +57,13 @@ return {
 
     sources = {
       providers = {
-        copilot = {
-          name = "copilot",
-          module = "blink-cmp-copilot",
-        },
+        -- copilot = {
+        --   name = "copilot",
+        --   module = "blink-cmp-copilot",
+        -- },
         lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", fallbacks = { "lsp" } },
-        avante = {
-          module = "blink-cmp-avante",
-          name = "Avante",
-          opts = {
-            -- options for blink-cmp-avante
-          },
-        },
       },
-      default = { "lsp", "path", "snippets", "buffer", "copilot", "lazydev" },
+      default = { "lsp", "path", "snippets", "buffer", "lazydev", "omni" },
     },
 
     completion = {
@@ -88,9 +80,9 @@ return {
               end,
               highlight = function(ctx)
                 -- return require("blink.cmp.completion.windows.render.tailwind").get_hl(ctx)
-                  -- or ("BlinkCmpKind" .. ctx.kind)
-                  -- retu "BlinkCmpKind" .. ctx.kind
-                  return "BlinkCmpKind" .. ctx.kind
+                -- or ("BlinkCmpKind" .. ctx.kind)
+                -- retu "BlinkCmpKind" .. ctx.kind
+                return "BlinkCmpKind" .. ctx.kind
               end,
             },
             source_name = {
