@@ -9,7 +9,6 @@ in
   "pvpn_uk.age".publicKeys = [ ndo ];
   "pvpn_mx.age".publicKeys = [ ndo ];
   "cbaseKey.age".publicKeys = [ ndo ];
-  "derpyKey.age".publicKeys = [ ndo ];
   "openai.age".publicKeys = [ ndo ];
   "anthropic.age".publicKeys = [ ndo ];
 }
