@@ -5,8 +5,6 @@
     fontDir.enable = true;
 
     packages = with pkgs; [
-      # (unstablePkgs.nerdfonts.override { fonts = [ "CascadiaCode" "Iosevka" "JetBrainsMono" "FiraCode" "FiraMono" "GeistMono" "Hack" "Ubuntu" "UbuntuMono" ]; })
-
       # Sans Serif
       unstablePkgs.fira
       source-serif
@@ -16,7 +14,6 @@
       (google-fonts.override { fonts = [ "Inter" ]; })
 
       # nerdfonts
-      # (nerdfonts.override { fonts = [ "NerdFontsSymbolsOnly" ]; })
       nerd-fonts.symbols-only
     ];
 

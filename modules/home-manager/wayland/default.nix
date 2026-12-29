@@ -13,11 +13,9 @@
   ];
 
   home.sessionVariables = {
-    # WLR_RENDERER_ALLOW_SOFTWARE = "1"; # Required for VMs
 
     # NixOS force Wayland for some apps
     NIXOS_OZONE_WL = "1";
-    # MOZ_ENABLE_WAYLAND = "1";
     QT_QPA_PLATFORM = "wayland";
     SDL_VIDEODRIVER = "wayland";
     XDG_SESSION_TYPE = "wayland";
@@ -42,7 +40,6 @@
   };
 
   home.packages = with pkgs; [
-    # blueberry
     evtest # Input event debugging
     mkchromecast # Chromecast
     playerctl # Media player control

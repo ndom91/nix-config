@@ -27,12 +27,10 @@ in
     settings = {
       substituters = [
         "https://cache.nixos.org?priority=10"
-        "https://hyprland.cachix.org"
         "https://nix-community.cachix.org"
       ];
       trusted-public-keys = [
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       ];
       experimental-features = [ "nix-command" "flakes" ];
@@ -58,13 +56,7 @@ in
 
     loader.efi.canTouchEfiVariables = true;
 
-    # kernel.sysctl = {
-    #   # used by tailscale for exit node
-    #   "net.ipv4.ip_forward" = 1;
-    #   "net.ipv6.conf.all.forwarding" = 1;
-    # };
   };
-
 
   # Networking
   networking = {
@@ -72,7 +64,6 @@ in
     useNetworkd = true;
     useDHCP = false;
     domain = "puff.lan";
-    # networkmanager.enable = true;
     firewall = {
       enable = false;
       allowedTCPPorts = [
@@ -143,17 +134,7 @@ in
     };
     pki.certificateFiles = [
       ./../../dotfiles/certs/puff.lan.crt
-      # ./../../dotfiles/certs/nextdns.crt
     ];
-  };
-
-  environment.variables = {
-    # VAAPI and VDPAU config for accelerated video.
-    # See https://wiki.archlinux.org/index.php/Hardware_video_acceleration
-    # VDPAU_DRIVER = "radeonsi";
-    # LIBVA_DRIVER_NAME = "radeonsi";
-    # AMD_VULKAN_ICD = "RADV"; # "RADV" | "AMDVLK(?)"
-    # VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/radeon_icd.x86_64.json";
   };
 
   hardware = {
@@ -198,8 +179,8 @@ in
   };
 
   environment.systemPackages = with pkgs; [
-    # tokyo-night-sddm # SDDM Theme
-    # corners-sddm # SDDM Theme
+    nvtopPackages.amd # AMD GPU Top
+    amdgpu_top # AMD GPU Top
     rose-pine-cursor # Hyprcursor rose-pine theme
     logitech-udev-rules # Solaar
     lact # AMDGPU Controller
@@ -209,7 +190,6 @@ in
     opensnitch-ui
 
     quickemu # Download preconfiged VM qemu configs and ISOs
-    # bambu-studio # unstable version is Broken 05.01.25
 
     bottles # Wine Manager
   ];
@@ -260,7 +240,6 @@ in
 
   # System Services
   services = {
-    # xserver.enable = true;
     displayManager = {
       defaultSession = "hyprland";
     };
@@ -310,8 +289,6 @@ in
     };
     pipewire = {
       enable = true;
-      # alsa.enable = true;
-      # alsa.support32Bit = true;
       pulse.enable = true;
       wireplumber.enable = true;
       wireplumber.extraConfig = {
@@ -321,24 +298,16 @@ in
           "bluez5.enable-hw-volume" = true;
           "bluez5.roles" = [ "hsp_hs" "hsp_ag" "hfp_hf" "hfp_ag" ];
         };
-        # "bluez5.codecs" = "[sbc sbc_xq]";
-        # "bluez5.roles" = [ "a2dp_sink" "a2dp_source" "bap_sink" "bap_source" "hsp_hs" "hsp_ag" "hfp_hf" "hfp_ag" ];
       };
     };
     avahi = {
       enable = true;
-      # domainName = "puff.lan";
       settings.server.browse-domains = [
         "local"
         "puff.lan"
       ];
       nssmdns4 = true;
       openFirewall = true;
-      # publish = {
-      #   enable = true;
-      #   domain = true;
-      #   userServices = true;
-      # };
     };
 
     # My Elan reader still not supported
@@ -369,7 +338,6 @@ in
       ];
       packages = [
         { appId = "org.gimp.GIMP"; origin = "flathub-beta"; } # Gimp 2.99
-        # { appId = "com.bambulab.BambuStudio"; origin = "flathub"; }
         { appId = "io.gitlab.azymohliad.WatchMate"; origin = "flathub"; }
         { appId = "com.github.tchx84.Flatseal"; origin = "flathub"; }
       ];
@@ -389,12 +357,6 @@ in
       };
     };
   };
-
-  # Ensure network is online before desktop starts
-  # systemd.targets.graphical = {
-  #   wants = [ "network-online.target" ];
-  #   after = [ "network-online.target" ];
-  # };
 
   # Ensure network is online before starting these services
   systemd.services.clamav-freshclam = {

@@ -46,8 +46,6 @@ let
         "9" = "9";
         "10" = "10";
         urgent = "";
-        # active = "";
-        # default = "";
       };
       persistent-workspaces = {
         "DP-1" = [ 2 3 ];
@@ -117,7 +115,6 @@ let
       format-disconnected = "󱛅 Disconnected";
       format-disabled = "󰖪 Disabled";
       tooltip-format = "󰀂 {ifname} via {gwaddr}";
-      # on-click-right = "${pkgs.networkmanagerapplet}/bin/nm-connection-editor";
     };
     "custom/weather" = {
       tooltip = true;
@@ -132,7 +129,6 @@ let
       tooltip-format = "{device_alias}";
       tooltip-format-connected = " {device_enumerate} {device_battery_percentage}%";
       tooltip-format-enumerate-connected = "{device_alias}";
-      # on-click-right = "${pkgs.blueman}/bin/blueman-manager";
       on-click-right = "blueman-manager";
     };
     tray = {
@@ -213,7 +209,6 @@ let
       format-disconnected = "󱛅 Disconnected";
       format-disabled = "󰖪 Disabled";
       tooltip-format = "󰀂 {ifname} via {gwaddr}";
-      # on-click-right = "${pkgs.networkmanagerapplet}/bin/nm-connection-editor";
     };
     tray = {
       icon-size = 16;
@@ -242,8 +237,6 @@ let
         "9" = "9";
         "10" = "10";
         urgent = "";
-        # active = "";
-        # default = "";
       };
       persistent-workspaces = {
         "DP-1" = [ 2 3 ];
@@ -338,8 +331,6 @@ let
         "9" = "9";
         "10" = "10";
         urgent = "";
-        # active = "";
-        # default = "";
       };
       on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
       on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
@@ -348,7 +339,6 @@ let
     cpu = {
       interval = 2;
       format = "<span font='15' rise='-3pt'>󰻠</span> {usage}%";
-      # format = "<span font='15' rise='-1pt'>󰻠</span> {usage =>2}%";
     };
     battery = {
       interval = 10;
@@ -550,8 +540,6 @@ let
         "9" = "9";
         "10" = "10";
         urgent = "";
-        # active = "";
-        # default = "";
       };
       on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
       on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
@@ -560,7 +548,6 @@ let
     cpu = {
       interval = 2;
       format = "<span font='15' rise='-3pt'>󰻠</span> {usage}%";
-      # format = "<span font='15' rise='-1pt'>󰻠</span> {usage =>2}%";
     };
     battery = {
       interval = 10;
@@ -774,8 +761,6 @@ let
         "9" = "9";
         "10" = "10";
         urgent = "";
-        # active = "";
-        # default = "";
       };
       persistent-workspaces = {
         "eDP-1" = [ 1 2 ];
@@ -1013,8 +998,6 @@ let
         "9" = "9";
         "10" = "10";
         urgent = "";
-        # active = "";
-        # default = "";
       };
       persistent-workspaces = {
         "DP-1" = [ 3 4 ];

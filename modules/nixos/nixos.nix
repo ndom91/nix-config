@@ -2,10 +2,6 @@
 {
   nixpkgs.config = {
     allowUnfree = true;
-    permittedInsecurePackages = [
-      "python3.13-youtube-dl-2021.12.17"
-      "beekeeper-studio-5.3.4"
-    ];
   };
 
   # Only the Home Manager side is themed
@@ -25,16 +21,6 @@
       options = "--delete-older-than 7d";
     };
   };
-
-  # Allow auto-upgrades to happen every day
-  # system.autoUpgrade = {
-  #   enable = true;
-  #   flake = "${config.users.users.hadi.home}/.config/nixos";
-  #   flags = ["--update-input" "nixpkgs" "--commit-lock-file"];
-  #   # operation = "boot";
-  #   dates = "12:00";
-  #   allowReboot = false;
-  # };
 
   programs = {
     command-not-found.enable = false;
@@ -73,10 +59,8 @@
     nh = {
       enable = true;
       flake = "/etc/nixos";
-      # flake = "/etc/nixos#${config.networking.hostName}";
     };
   };
-
 
   time.timeZone = "Europe/Berlin";
 
@@ -125,99 +109,11 @@
       onBoot = "ignore";
       onShutdown = "shutdown";
     };
-    # spiceUSBRedirection.enable = true;
     docker = {
       enable = true;
       autoPrune = {
         enable = true;
         dates = "weekly";
-      };
-    };
-    # lxd = {
-    #   enable = true;
-    #   recommendedSysctlSettings = true;
-    #   preseed = {
-    #     networks = [{
-    #       name = "lxdbr0";
-    #       type = "bridge";
-    #       config = {
-    #         "ipv4.address" = "10.0.0.11/24";
-    #         "ipv6.address" = "auto";
-    #         # "ipv4.nat" = "true";
-    #         # "ipv6.address" = "fd42::1/64";
-    #       };
-    #     }];
-    #
-    #     storage_pools = [{
-    #       name = "default";
-    #       driver = "dir";
-    #       config.source = "/opt/lxd/default";
-    #     }];
-    #
-    #     profiles = [{
-    #       name = "default";
-    #       devices.eth0 = {
-    #         name = "eth0";
-    #         nictype = "bridged";
-    #         parent = "lxdbr0";
-    #         type = "nic";
-    #       };
-    #       devices.root = {
-    #         path = "/";
-    #         pool = "default";
-    #         type = "disk";
-    #         size = "35GiB";
-    #       };
-    #     }];
-    #   };
-    # };
-    # lxc = {
-    #   enable = true;
-    #   lxcfs.enable = true;
-    #   defaultConfig = ''
-    #     lxc.include = ${pkgs.lxcfs}/share/lxc/config/common.conf.d/00-lxcfs.conf
-    #   '';
-    # };
-    incus = {
-      enable = false;
-      ui.enable = true;
-      ui.package = pkgs.incus-ui-canonical;
-      preseed = {
-        config = {
-          "core.https_address" = "0.0.0.0:9999";
-        };
-        networks = [{
-          name = "lxdbr0";
-          type = "bridge";
-          config = {
-            "ipv4.address" = "10.0.100.2/24";
-            "ipv6.address" = "auto";
-            "ipv4.nat" = "true";
-            # "ipv6.address" = "fd42::1/64";
-          };
-        }];
-
-        storage_pools = [{
-          name = "default";
-          driver = "dir";
-          config.source = "/opt/lxd/default";
-        }];
-
-        profiles = [{
-          name = "default";
-          devices.eth0 = {
-            name = "eth0";
-            nictype = "bridged";
-            parent = "lxdbr0";
-            type = "nic";
-          };
-          devices.root = {
-            path = "/";
-            pool = "default";
-            type = "disk";
-            size = "35GiB";
-          };
-        }];
       };
     };
   };

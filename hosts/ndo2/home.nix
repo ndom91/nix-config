@@ -16,7 +16,6 @@
     ];
   };
 
-  # systemd.user.sessionVariables = config.home.sessionVariables;
   systemd.user.startServices = "sd-switch";
 
   # Themes - https://github.com/tinted-theming/base16-schemes

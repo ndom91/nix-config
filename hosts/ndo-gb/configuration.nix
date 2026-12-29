@@ -2,7 +2,6 @@
 let
   rose-pine-cursor = pkgs.callPackage ../../packages/rose-pine-cursor/default.nix { };
   fira-sans-nerd-font = pkgs.callPackage ../../packages/fira-sans-nerd-font/default.nix { };
-  binsider = pkgs.callPackage ../../packages/binsider/default.nix { };
 in
 {
   imports = with pkgs; [
@@ -26,12 +25,10 @@ in
     settings = {
       substituters = [
         "https://cache.nixos.org?priority=10"
-        "https://hyprland.cachix.org"
         "https://nix-community.cachix.org"
       ];
       trusted-public-keys = [
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       ];
       experimental-features = [ "nix-command" "flakes" ];
@@ -81,10 +78,6 @@ in
     hostName = "ndo-gb";
     domain = "puff.lan";
     useDHCP = lib.mkDefault false;
-    # useNetworkd = true;
-    # interfaces = {
-    #   wlan0.ipv4.addresses = [{ address = "10.0.1.52"; prefixLength = 24; }];
-    # };
     networkmanager = {
       enable = true;
       dns = "systemd-resolved"; # 'dnsmasq', 'default', 'systemd-resolved', 'none';
@@ -165,7 +158,6 @@ in
             wifi = {
               mode = "infrastructure";
               ssid = "c-base-crew";
-              # hidden = true;
               security = "802-11-wireless-security";
             };
             wifi-security = {
@@ -175,7 +167,6 @@ in
               eap = "peap";
               identity = "ndo";
               ca-cert = "/etc/ssl/certs/ca-bundle.crt";
-              # subject_match = "/CN=radius.cbrp3.c-base.org";
               altsubject-matches = "DNS:radius.cbrp3.c-base.org";
               phase1-peapver = "1";
               phase2-auth = "mschapv2";
@@ -238,7 +229,6 @@ in
 
     pki.certificateFiles = [
       ./../../dotfiles/certs/puff.lan.crt
-      # ./../../dotfiles/certs/nextdns.crt
     ];
   };
 
@@ -265,8 +255,6 @@ in
         intel-media-driver
         intel-compute-runtime
 
-        # vaapiVdpau
-        # libvdpau-va-gl
       ];
     };
 
@@ -291,17 +279,6 @@ in
   };
 
   environment.systemPackages = with pkgs; [
-    # Quectel RM520N-GL
-    # lenovo-wwan
-    # modemmanager
-    # modem-manager-gui
-    # libmbim
-
-    # tokyo-night-sddm
-    # corners-sddm
-    # binsider # ELF bin analyzer
-    # cpupower-gui
-    # powerstat
     rose-pine-cursor
     inputs.nixos-needtoreboot.packages.${pkgs.stdenv.hostPlatform.system}.default
 
@@ -311,7 +288,6 @@ in
     quickemu # Download preconfiged VM qemu configs and ISOs
 
     # 3D Printing
-    # bambu-studio
     orca-slicer
 
     bottles # Wine Manager
@@ -392,7 +368,6 @@ in
       autostart = false;
       interface = {
         ip = "10.2.0.2/32";
-        # privateKeyFile = config.age.secrets.pvpn_uk.path;
         privateKeyFile = config.age.secrets.pvpn_mx.path;
       };
       endpoint = {
@@ -449,7 +424,6 @@ in
       settings.Login.HandleLidSwitch = "suspend-then-hibernate";
     };
     thermald.enable = true;
-    # upower.enable = true;
 
     tlp = {
       enable = true;
@@ -457,15 +431,10 @@ in
         # https://discourse.nixos.org/t/nixos-power-management-help-usb-doesnt-work/9933/2
         # sudo tlp-stat to see current and possbile values
 
-        # CPU_BOOST_ON_BAT = 0;
         CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
         START_CHARGE_THRESH_BAT0 = 80;
         STOP_CHARGE_THRESH_BAT0 = 95;
         TLP_DEFAULT_MODE = "BAT";
-        # Tell tlp to always run in default mode
-        # TLP_PERSISTENT_DEFAULT = 1;
-        # INTEL_GPU_MIN_FREQ_ON_AC = 500;
-        # INTEL_GPU_MIN_FREQ_ON_BAT = 500;
 
         PLATFORM_PROFILE_ON_AC = "balanced";
         PLATFORM_PROFILE_ON_BAT = "low-power";
@@ -476,7 +445,6 @@ in
 
         # Don't autosuspend USB devices (Dell Monitor -> Input Devices)
         USB_AUTOSUSPEND = 0;
-        # USB_EXCLUDE_WWAN = 1;
         USB_DENYLIST = "3434:0820 046d:c548"; # Keychron Q2 Max + Logitech Bolt Receiver
       };
     };
@@ -494,7 +462,6 @@ in
       ];
       packages = [
         { appId = "org.gimp.GIMP"; origin = "flathub-beta"; } # Gimp 2.99
-        # { appId = "com.bambulab.BambuStudio"; origin = "flathub"; }
         { appId = "io.gitlab.azymohliad.WatchMate"; origin = "flathub"; }
         { appId = "com.github.tchx84.Flatseal"; origin = "flathub"; }
       ];
@@ -515,11 +482,6 @@ in
     };
   };
 
-  # Ensure network is online before desktop starts
-  # systemd.targets.graphical = {
-  #   wants = [ "network-online.target" ];
-  #   after = [ "network-online.target" ];
-  # };
   # Ensure network is online before starting these services
   systemd.services.clamav-freshclam = {
     wants = [ "network-online.target" ];
@@ -549,7 +511,4 @@ in
   # I've noticed that if I run `resolvectl status` at that point, it errors on getting link details for all interfaces other
   # than the primary wlp0s20f3 wifi interface, i.e. tailscale, docker bridge, etc. However, I can't resolve anything from
   # any interface. Even though `Global` and the `wl...` interface seem correctly set up.
-  # systemd.targets.network-online = {
-  #   wantedBy = [ "systemd-resolved.service" "clamav-freshclam.service" ];
-  # };
 }

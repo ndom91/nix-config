@@ -1,7 +1,6 @@
 {
   description = "ndom91 flake";
   inputs = {
-    # pkgs2505.url = "github:nixos/nixpkgs/nixos-25.05";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager = {
@@ -21,20 +20,8 @@
     nixos-needtoreboot.inputs.nixpkgs.follows = "nixpkgs";
 
     # Applications
-    rose-pine-hyprcursor = {
-      url = "github:ndom91/rose-pine-hyprcursor";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nix-colors.url = "github:misterio77/nix-colors";
     catppuccin.url = "github:catppuccin/nix/release-26.11";
-
-    isd.url = "github:isd-project/isd"; # Interactive SystemD TUI
-    # superfile.url = "github:MHNightCat/superfile"; # Terminal File Manager
-    # tsui.url = "github:guibou/tsui/fix_nix_run"; # Tailsccale TUI
-    # nixcord = {
-    #   url = "github:kaylorben/nixcord";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # }; # Discord Client
   };
 
   outputs = { self, unstable, nixpkgs, ... } @inputs:

@@ -1,15 +1,9 @@
 { pkgs, inputs, unstablePkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
-    # bottles # wine manager
-    # zig
     inputs.agenix.packages.x86_64-linux.default # Agenix secret manager
-    nvtopPackages.amd # AMD GPU Top
-    amdgpu_top # AMD GPU Top
-    # appimagekit # AppImageKit
     appimage-run # AppImage Runner
     bat # cat replacement
-    # bluez
     brightnessctl # Brightness Control
     cmake # CMake
     coreutils # GNU Core Utilities
@@ -37,7 +31,6 @@
     keyutils # Tools to manage linux kernel key management
     kmon # Linux Kernel Monitor
     libcamera # libcamera
-    # libfprint-2-tod1-elan
     libnotify # libnotify
     unstablePkgs.lla # ls rust replacement
     lm_sensors # sensors
@@ -55,13 +48,11 @@
     powertop # Power TOP displays power consumption
     python313Packages.requests # Python Requests
     qemu # QEMU
-    rclone # cloud storage client
     ripgrep # rg
     openssh # SSH 
     sshfs # SSH Filesystem
     smartmontools # S.M.A.R.T. monitoring
     system-config-printer # printer configuration
-    tmux # Terminal Multiplexer
     tracexec # Trace exec system calls
     traceroute # Network Traceroute
     tree # List directories recursively
@@ -74,15 +65,11 @@
     vdpauinfo # VDPAU (Video Decode and Presentation API for Unix)
     via # QMK Keyboard Config Tool
     vulkan-tools # vulkaninfo
-    # way-displays # Manage Wayland Displays
-    # unstablePkgs.webkitgtk_4_0 # WebKitGTK 4.0 (Tauri v1)
     unstablePkgs.webkitgtk_4_1 # WebKitGTK 4.1 (Tauri v2)
     wlay # GUI Wayland Output Management
     wireguard-tools # wg-quick
     zip
-    # zoxide # cd replacement
 
-    # bibata-cursors-translucent
     xrdb
     xsetroot
     xprop

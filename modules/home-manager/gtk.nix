@@ -21,10 +21,7 @@
 
     # Programs
     vscode.profiles.default.enable = false;
-    # vscode.enable = false;
     mako.enable = false;
-    # waybar.enable = true;
-    # nvim.enable = true;
   };
 
   gtk = {
@@ -32,8 +29,6 @@
     font.name = "Fira Sans";
 
     theme = {
-      # name = "rose-pine";
-      # package = unstablePkgs.rose-pine-gtk-theme;
 
       name = "Graphite-pink-Dark";
       package = unstablePkgs.graphite-gtk-theme.override {
@@ -43,7 +38,6 @@
     };
 
     cursorTheme = {
-      # package = rose-pine-cursor;
       name = "BreezeX-RosePine-Linux";
       size = lib.mkMerge [
         (lib.mkIf (osConfig.networking.hostName == "ndo-gb") 24)
@@ -54,9 +48,6 @@
 
     iconTheme = {
       name = lib.mkDefault "Colloid-Grey-Nord-Dark";
-      # name = "BreezeX-RosePine-Linux";
-      # name = "BreezeX-RosePineDawn-Linux";
-      # name = "Colloid-Dark";
     };
 
     gtk2.extraConfig = ''
@@ -103,17 +94,4 @@
       filesystems=${builtins.concatStringsSep ";" dirs}
     '';
 
-  # home.file.".config/gtk-4.0/gtk-dark.css".source = "${pkgs.catppuccin-gtk}/share/themes/${catppuccin_name}/gtk-4.0/gtk-dark.css";
-  # home.file.".config/gtk-4.0/assets" = {
-  #   recursive = true;
-  #   source = "${pkgs.catppuccin-gtk}/share/themes/${catppuccin_name}/gtk-4.0/assets";
-  # };
-
-  # services.xsettingsd = {
-  #   enable = true;
-  #   settings = {
-  #     "Net/ThemeName" = "Catppuccin-Mocha-Standard-Maroon-Dark";
-  #     "Net/IconThemeName" = "Dracula";
-  #   };
-  # };
 }

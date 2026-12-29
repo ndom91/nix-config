@@ -5,8 +5,6 @@
       enable = true;
       settings = {
         general = {
-          # lock_cmd = "pidof hyprlock || ${config.programs.hyprlock.package}/bin/hyprlock";
-          # lock_cmd = lib.getExe config.programs.hyprlock.package;
           # avoid starting multiple hyprlock instances.
           lock_cmd = "pidof ${config.programs.hyprlock.package}/bin/hyprlock || ${config.programs.hyprlock.package}/bin/hyprlock";
 

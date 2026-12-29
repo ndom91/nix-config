@@ -38,10 +38,6 @@
     ndc = "nix develop --command";
     nsn = "nix search nixpkgs";
 
-    # coreutils
-    # ll = "eza --icons -l -a --group-directories-first --time-style long-iso --classify --group --git";
-    # ls = "eza --icons --group-directories-first --classify";
-    # tree = "eza --long --tree --time-style long-iso --icons --group";
     ll = "lla --icons -l --sort-dirs-first --git";
     ls = "lla --icons --sort-dirs-first --grid";
     lst = "lla --timeline --sort-dirs-first";
@@ -128,7 +124,6 @@
   };
 
   programs.bat.enable = true;
-  # programs.bat.theme = "Coldark-Dark";
 
   programs.bash.initExtra = ''
 
@@ -157,7 +152,6 @@
     # fnm
     if [ "$(command -v fnm)" ]; then
       eval "$(fnm env --shell bash --use-on-cd --version-file-strategy recursive)"
-      eval "$(fnm env --use-on-cd --version-file-strategy recursive)"
     fi
 
     export PATH="$HOME/.radicle/bin:$PATH"

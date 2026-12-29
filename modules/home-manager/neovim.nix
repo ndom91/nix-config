@@ -29,9 +29,6 @@
     withNodeJs = true;
     withPython3 = true;
 
-    # plugins = [ ];
-    # extraConfig = ''
-    # '';
     initLua = ''
       vim.opt.runtimpath = vim.opt.runtimepath + "${unstablePkgs.vimPlugins.nvim-treesitter.withAllGrammars}"
     '';
@@ -41,7 +38,6 @@
     ];
     extraPackages = with pkgs; [
       nixfmt
-      # prettierd
       eslint_d
       typescript # tsc 7+, used as the TypeScript LSP
       unstablePkgs.rustywind
@@ -56,40 +52,6 @@
 
       vimPlugins.telescope-fzf-native-nvim
       unstablePkgs.vimPlugins.nvim-treesitter.withAllGrammars
-
-      # # for compiling Treesitter parsers
-      # gcc
-      #
-      # # debuggers
-      # lldb # comes with lldb-vscode
-      #
-      # # formatters and linters
-      # nixfmt
-      # rustfmt
-      # shfmt
-      # cbfmt
-      # stylua
-      # codespell
-      # statix
-      # luajitPackages.luacheck
-      # prettierd
-      #
-      # # LSP servers
-      # efm-langserver
-      # nil
-      # rust-analyzer
-      # taplo
-      # gopls
-      # lua
-      # shellcheck
-      # marksman
-      # sumneko-lua-language-server
-      # nodePackages_latest.typescript-language-server
-      # yaml-language-server
-      #
-      # # this includes css-lsp, html-lsp, json-lsp, eslint-lsp
-      # nodePackages_latest.vscode-langservers-extracted
-
     ];
   };
 }

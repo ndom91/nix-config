@@ -2,7 +2,6 @@
 {
   imports = with rose-pine-cursor inputs pkgs unstablePkgs; [
     inputs.catppuccin.homeModules.catppuccin
-    # inputs.nixcord.homeManagerModules.nixcord
     inputs.nix-colors.homeManagerModules.default
     ../../modules/home-manager
   ];
@@ -17,7 +16,6 @@
     ];
   };
 
-  # systemd.user.sessionVariables = config.home.sessionVariables;
   systemd.user.startServices = "sd-switch";
 
   # Themes - https://github.com/tinted-theming/base16-schemes
@@ -54,10 +52,6 @@
 
   services = {
     network-manager-applet.enable = true;
-    # gnome-keyring = {
-    #   enable = true;
-    #   components = [ "pkcs11" "secrets" "ssh" ];
-    # };
     opensnitch-ui.enable = false;
   };
 

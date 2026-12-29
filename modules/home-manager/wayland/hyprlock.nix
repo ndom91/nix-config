@@ -5,17 +5,11 @@ in
 {
   programs.hyprlock = {
     enable = true;
-    # package = hyprlock;
     settings = {
       general = {
         disable_loading_bar = true;
         immediate_render = true;
       };
-
-      # Oddly it only works if this is disabled :thinking:
-      # auth = {
-      #   fingerprint.enabled = true;
-      # };
 
       background = [
         {

@@ -6,7 +6,6 @@
 
 {
 
-
   services.journald.settings.Journal = {
     SystemMaxUse = "500M";
     SystemMaxFileSize = "100M";

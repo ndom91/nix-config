@@ -7,7 +7,6 @@
       key = "~/.ssh/id_ndo4.pub";
       signByDefault = true;
     };
-    # difftastic.enable = true;
     settings = {
       user = {
         name = "ndom91";
@@ -75,11 +74,6 @@
       tag = {
         sort = "version:refname";
       };
-      # url = {
-      #   "git@github.com:" = {
-      #     insteadOf = "https://github.com/";
-      #   };
-      # };
       rerere = {
         enabled = true;
         autoupdate = true;
@@ -91,9 +85,6 @@
       protocol = { version = 2; };
       gpg = {
         format = "ssh";
-        # ssh = {
-        # program = "/opt/1Password/op-ssh-sign";
-        # };
       };
     };
   };

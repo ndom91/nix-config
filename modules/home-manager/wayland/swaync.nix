@@ -151,7 +151,6 @@ in
       border-bottom-left-radius: 0px;
     }
 
-
     .notification-row:hover .notification-default-action,
     .notification-row:hover .notification-content {
       border-top-right-radius: 5px;

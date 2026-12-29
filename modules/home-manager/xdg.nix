@@ -6,7 +6,6 @@ let
   discord = "vesktop";
   slack = "slack";
   document-viewer = "mupdf";
-  # document-viewer = "org.pwmt.zathura";
   media-player = "vlc";
   image-viewer = "org.gnome.Loupe";
 
@@ -251,41 +250,7 @@ in
         defaultApplications = associations;
       };
 
-    # All Chromium command line switches: https://peter.sh/experiments/chromium-command-line-switches/
     desktopEntries = {
-      # vivaldi = {
-      #   name = "Vivaldi ndo";
-      #   exec = "${unstablePkgs.vivaldi}/bin/vivaldi %U";
-      #   # "--use-gl=angle " +
-      #   # "--use-angle=gl " +
-      #   # "--ignore-gpu-blacklist " +
-      #   # "--enable-gpu-rasterization " +
-      #   # "--enable-features=VaapiVideoDecodeLinuxGL,VaapiVideoEncoder,RawDraw,CanvasOopRasterization,UseOzonePlatform " +
-      #   # "--enable-gpu-rasterization " +
-      #   # "--enable-zero-copy " +
-      #   # "--enable-hardware-overlays " +
-      #   # "--enable-native-gpu-memory-buffers " +
-      #   # "--enable-webrtc-pipewire-capturer "
-      #   genericName = "Web Browser";
-      #   startupNotify = true;
-      #   terminal = false;
-      #   icon = "vivaldi";
-      #   type = "Application";
-      #   categories = [ "Network" "WebBrowser" ];
-      #   mimeType = [
-      #     "application/rdf+xml"
-      #     "application/rss+xml"
-      #     "application/xhtml+xml"
-      #     "application/xhtml_xml"
-      #     "application/xml"
-      #     "text/html"
-      #     "text/xml"
-      #     "x-scheme-handler/ftp"
-      #     "x-scheme-handler/http"
-      #     "x-scheme-handler/https"
-      #     "x-scheme-handler/mailto"
-      #   ];
-      # };
       beeper = {
         name = "Beeper";
         exec = "/opt/appimages/beeper.AppImage";
@@ -293,21 +258,6 @@ in
         type = "Application";
         categories = [ "Network" "WebBrowser" ];
       };
-      # heynote = {
-      #   name = "HeyNote";
-      #   exec = "/opt/appimages/Heynote.AppImage";
-      #   icon = "/home/ndo/Pictures/heynote-logo.png";
-      #   type = "Application";
-      #   categories = [ "Development" "Utility" ];
-      # };
-      # gitbutler-nightly = {
-      #   name = "GitButler (nightly)";
-      #   exec = "env RUST_LOG=debug GDK_BACKEND=wayland APPIMAGE=/opt/appimages/git-butler-nightly_latest.AppImage APPIMAGE_GTK_THEME=Adwaita:dark /opt/appimages/git-butler-nightly_latest.AppImage %U";
-      #   icon = "/home/ndo/Pictures/git-butler-nightly.png";
-      #   terminal = false;
-      #   type = "Application";
-      #   categories = [ "Development" "Application" ];
-      # };
     };
   };
 }
