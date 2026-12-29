@@ -9,9 +9,6 @@
 
   ndom91.thunar.enable = true;
 
-  # Allow wayland lockers to unlock the screen
-  security.pam.services.hyprlock.text = "auth include login";
-
   hardware = {
     keyboard.qmk.enable = true;
     keyboard.zsa.enable = true;

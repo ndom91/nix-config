@@ -1,4 +1,4 @@
-{ config, unstablePkgs, pkgs, ... }:
+{ osConfig, ... }:
 let
   font_family = "Fira Sans Light";
 in
@@ -10,6 +10,8 @@ in
         disable_loading_bar = true;
         immediate_render = true;
       };
+
+      auth.fingerprint.enabled = osConfig.services.fprintd.enable;
 
       background = [
         {

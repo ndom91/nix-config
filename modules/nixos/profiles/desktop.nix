@@ -58,7 +58,12 @@ in
   security = {
     rtkit.enable = true;
     polkit.enable = true;
-    pam.services.hyprlock.enableGnomeKeyring = true;
+    pam.services.hyprlock = {
+      enableGnomeKeyring = true;
+      # hyprlock talks to fprintd itself. pam_fprintd stops listening after 30s
+      # and blocks the password prompt until then.
+      fprintAuth = false;
+    };
     pki.certificateFiles = [
       ../../../dotfiles/certs/puff.lan.crt
     ];
