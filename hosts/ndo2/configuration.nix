@@ -79,6 +79,20 @@ in
     networkmanager = {
       enable = true;
       dns = "systemd-resolved";
+      ensureProfiles.secrets.entries = [
+        {
+          matchId = "gitbutler-wifi";
+          matchSetting = "802-11-wireless-security";
+          key = "psk";
+          file = config.age.secrets.derpyKey.path;
+        }
+        {
+          matchId = "WutangLAN";
+          matchSetting = "802-11-wireless-security";
+          key = "psk";
+          file = config.age.secrets.wutangKey.path;
+        }
+      ];
       ensureProfiles.profiles = {
         "gitbutler-wifi" = {
           connection = {
@@ -87,8 +101,7 @@ in
           };
           ipv4 = {
             method = "auto";
-            nameserver = "192.168.188.1";
-            dns-search = "";
+            dns = "192.168.188.1;";
           };
           wifi = {
             mode = "infrastructure";
@@ -96,7 +109,7 @@ in
           };
           wifi-security = {
             key-mgmt = "wpa-psk";
-            psk = config.age.secrets.derpyKey.path;
+            psk-flags = 1; # Provided by the secret agent below
           };
         };
         "WutangLAN" = {
@@ -106,8 +119,8 @@ in
           };
           ipv4 = {
             method = "auto";
-            nameserver = "10.0.0.1";
-            dns-search = "puff.lan";
+            dns = "10.0.0.1;";
+            dns-search = "puff.lan;";
           };
           wifi = {
             mode = "infrastructure";
@@ -115,7 +128,7 @@ in
           };
           wifi-security = {
             key-mgmt = "wpa-psk";
-            psk = config.age.secrets.wutangKey.path;
+            psk-flags = 1; # Provided by the secret agent below
           };
         };
         # "c-base-crew" = {
@@ -161,7 +174,6 @@ in
       "172.18.1.110" = [ "www.iceportal.de" "iceportal.de" ];
     };
 
-    wireless.networks."WutangLAN".psk = config.age.secrets.wutangKey.path;
     # TODO: Test Crew Wifi Config
     # wireless.networks."c-base-crew" = {
     #   hidden = true;
@@ -358,7 +370,7 @@ in
       enable = true;
       settings = {
         CPU_BOOST_ON_BAT = 0;
-        CPU_SCALING_GOVERNOR_ON_BATTERY = "powersave";
+        CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
         START_CHARGE_THRESH_BAT0 = 90;
         STOP_CHARGE_THRESH_BAT0 = 95;
         # Tell tlp to always run in battery mode

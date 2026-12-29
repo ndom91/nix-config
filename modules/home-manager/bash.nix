@@ -57,7 +57,7 @@
     topfiles = "sudo find -type f -exec du -Sh {} + | sort -rh | head -n 5";
     emptytrash = "rm -rf ~/.local/share/Trash/*";
     tb = "nc termbin.com 9999";
-    hibernate = "echo disk > sudo /sys/power/state";
+    hibernate = "systemctl hibernate";
     nightmode = "echo 900 > /sys/class/backlight/intel_backlight/brightness > /dev/null & sct 3100 > /dev/null";
     daymode = "echo 3000 > /sys/class/backlight/intel_backlight/brightness > /dev/null & sct 4500 > /dev/null";
     xc = "wl-copy";

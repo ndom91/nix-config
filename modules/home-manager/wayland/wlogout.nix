@@ -10,7 +10,7 @@
     layout = [
       {
         "label" = "lock";
-        "action" = "${config.programs.swaylock.package}/bin/swaylock";
+        "action" = "${pkgs.systemd}/bin/loginctl lock-session";
         "text" = "Lock";
         "keybind" = "l";
       }

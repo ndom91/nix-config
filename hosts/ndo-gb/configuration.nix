@@ -45,7 +45,6 @@ in
   };
 
   age.secrets.cbaseKey.file = ../../secrets/cbaseKey.age;
-  age.secrets.wutangKey.file = ../../secrets/wutangKey.age;
   age.secrets.derpyKey.file = ../../secrets/derpyKey.age;
   age.secrets.nm-secrets = {
     file = ../../secrets/nm-secrets.age;
@@ -95,6 +94,20 @@ in
         environmentFiles = [
           config.age.secrets.nm-secrets.path
         ];
+        secrets.entries = [
+          {
+            matchId = "gitbutler-wifi";
+            matchSetting = "802-11-wireless-security";
+            key = "psk";
+            file = config.age.secrets.derpyKey.path;
+          }
+          {
+            matchId = "c-base-crew";
+            matchSetting = "802-1x";
+            key = "password";
+            file = config.age.secrets.cbaseKey.path;
+          }
+        ];
         profiles = {
           "gitbutler-wifi" = {
             connection = {
@@ -103,8 +116,8 @@ in
             };
             ipv4 = {
               method = "auto";
-              nameserver = "192.168.178.2";
-              dns-search = "gitbutler.lan";
+              dns = "192.168.178.2;";
+              dns-search = "gitbutler.lan;";
             };
             wifi = {
               mode = "infrastructure";
@@ -112,7 +125,7 @@ in
             };
             wifi-security = {
               key-mgmt = "wpa-psk";
-              psk = config.age.secrets.derpyKey.path;
+              psk-flags = 1; # Provided by the secret agent below
             };
           };
           "WutangLAN_01" = {
@@ -148,8 +161,6 @@ in
             };
             ipv4 = {
               method = "auto";
-              nameserver = "10.0.0.1";
-              dns-search = "";
             };
             wifi = {
               mode = "infrastructure";
@@ -159,7 +170,6 @@ in
             };
             wifi-security = {
               key-mgmt = "wpa-eap";
-              psk = config.age.secrets.cbaseKey.path;
             };
             "802-1x" = {
               eap = "peap";
@@ -169,8 +179,7 @@ in
               altsubject-matches = "DNS:radius.cbrp3.c-base.org";
               phase1-peapver = "1";
               phase2-auth = "mschapv2";
-              # https://people.freedesktop.org/~lkundrak/nm-docs/nm-settings.html#secrets-flags
-              # password-flags = "2"; # 2 = don't save
+              password-flags = 1; # Provided by the secret agent below
             };
           };
         };
@@ -449,7 +458,7 @@ in
         # sudo tlp-stat to see current and possbile values
 
         # CPU_BOOST_ON_BAT = 0;
-        CPU_SCALING_GOVERNOR_ON_BATTERY = "powersave";
+        CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
         START_CHARGE_THRESH_BAT0 = 80;
         STOP_CHARGE_THRESH_BAT0 = 95;
         TLP_DEFAULT_MODE = "BAT";
