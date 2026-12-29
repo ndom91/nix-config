@@ -186,10 +186,15 @@ in
       "1.nixos.pool.ntp.org"
     ];
     firewall = {
-      enable = false;
+      enable = true;
       allowedTCPPorts = [
         80
         443
+        22000 # Syncthing
+      ];
+      allowedUDPPorts = [
+        21027 # Syncthing discovery
+        22000 # Syncthing
       ];
     };
     hosts = {

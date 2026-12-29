@@ -11,7 +11,9 @@
     enable = true;
     settings = {
       UseDns = true;
-      PasswordAuthentication = true;
+      # Keys only, keyboard-interactive would still allow passwords via PAM
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
     };
   };
