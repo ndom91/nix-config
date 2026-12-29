@@ -107,8 +107,6 @@ in
     emptytrash = "rm -rf ~/.local/share/Trash/*";
     tb = "nc termbin.com 9999";
     hibernate = "systemctl hibernate";
-    nightmode = "echo 900 > /sys/class/backlight/intel_backlight/brightness > /dev/null & sct 3100 > /dev/null";
-    daymode = "echo 3000 > /sys/class/backlight/intel_backlight/brightness > /dev/null & sct 4500 > /dev/null";
     xc = "wl-copy";
 
     # Git
@@ -116,13 +114,9 @@ in
     gss = "git status --short";
     gd = "git diff";
     gp = "git pull";
-    gl = "git log --oneline --color | emojify | most";
     g = "git";
     gpb = "git push origin `git rev-parse --abbrev-ref HEAD`";
     gpl = "git pull origin `git rev-parse --abbrev-ref HEAD`";
-    glb = "git checkout $(git for-each-ref --sort=-committerdate --count=20 --format=\"%(refname:short)\" refs/heads/ | gum filter --reverse)";
-    ds = "dot status";
-    ddi = "dot diff";
     gitroot = "cd \"$(git rev-parse --show-toplevel)\"";
 
     #### TYPOS ####
