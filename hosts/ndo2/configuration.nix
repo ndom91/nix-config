@@ -7,7 +7,6 @@
   ];
 
   age.secrets.wutangKey.file = ../../secrets/wutangKey.age;
-  age.secrets.derpyKey.file = ../../secrets/derpyKey.age;
 
   boot = {
     plymouth = {
@@ -37,12 +36,6 @@
       dns = "systemd-resolved";
       ensureProfiles.secrets.entries = [
         {
-          matchId = "gitbutler-wifi";
-          matchSetting = "802-11-wireless-security";
-          key = "psk";
-          file = config.age.secrets.derpyKey.path;
-        }
-        {
           matchId = "WutangLAN";
           matchSetting = "802-11-wireless-security";
           key = "psk";
@@ -50,24 +43,6 @@
         }
       ];
       ensureProfiles.profiles = {
-        "gitbutler-wifi" = {
-          connection = {
-            id = "gitbutler-wifi";
-            type = "wifi";
-          };
-          ipv4 = {
-            method = "auto";
-            dns = "192.168.188.1;";
-          };
-          wifi = {
-            mode = "infrastructure";
-            ssid = "Derpy Dino Bronx";
-          };
-          wifi-security = {
-            key-mgmt = "wpa-psk";
-            psk-flags = 1; # Provided by the secret agent below
-          };
-        };
         "WutangLAN" = {
           connection = {
             id = "WutangLAN";

@@ -7,7 +7,6 @@
   ];
 
   age.secrets.cbaseKey.file = ../../secrets/cbaseKey.age;
-  age.secrets.derpyKey.file = ../../secrets/derpyKey.age;
   age.secrets.nm-secrets = {
     file = ../../secrets/nm-secrets.age;
     owner = "root";
@@ -37,12 +36,6 @@
         ];
         secrets.entries = [
           {
-            matchId = "gitbutler-wifi";
-            matchSetting = "802-11-wireless-security";
-            key = "psk";
-            file = config.age.secrets.derpyKey.path;
-          }
-          {
             matchId = "c-base-crew";
             matchSetting = "802-1x";
             key = "password";
@@ -50,25 +43,6 @@
           }
         ];
         profiles = {
-          "gitbutler-wifi" = {
-            connection = {
-              id = "gitbutler-wifi";
-              type = "wifi";
-            };
-            ipv4 = {
-              method = "auto";
-              dns = "192.168.178.2;";
-              dns-search = "gitbutler.lan;";
-            };
-            wifi = {
-              mode = "infrastructure";
-              ssid = "Derpy Dino Bronx";
-            };
-            wifi-security = {
-              key-mgmt = "wpa-psk";
-              psk-flags = 1; # Provided by the secret agent below
-            };
-          };
           "WutangLAN_01" = {
             connection = {
               id = "WutangLAN_01";
