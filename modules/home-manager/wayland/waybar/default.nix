@@ -88,7 +88,7 @@ let
     "custom/weather" = {
       tooltip = true;
       format = "{}";
-      interval = 30;
+      interval = 900;
       exec = "~/.config/waybar/scripts/waybar-wttr.py";
       return-type = "json";
     };

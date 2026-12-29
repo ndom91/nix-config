@@ -2,6 +2,8 @@
 #!nix-shell -i python3 -p "python3.withPackages(ps: [ ps.requests ])"
 
 import json
+import sys
+import time
 import requests
 from datetime import datetime
 
@@ -58,10 +60,27 @@ WEATHER_CODES = {
 
 data = {}
 
-weather = requests.get("https://wttr.in/?format=j1").json()
+def fetch_weather(attempts=10, delay=30):
+    # Waybar only runs this every 15 minutes, so retry in case the network isn't up yet
+    for attempt in range(attempts):
+        if attempt > 0:
+            time.sleep(delay)
+        try:
+            response = requests.get("https://wttr.in/?format=j1", timeout=10)
+            response.raise_for_status()
+            return response.json()
+        except requests.RequestException:
+            pass
+    return None
 
-def format_time(time):
-    return time.replace("00", "").zfill(2)
+weather = fetch_weather()
+if not weather:
+    # An empty text hides the module
+    print(json.dumps({"text": ""}))
+    sys.exit()
+
+def format_time(hour):
+    return hour.replace("00", "").zfill(2)
 
 def format_temp(temp):
     return (hour['FeelsLikeC']+"°").ljust(3)
